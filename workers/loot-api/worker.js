@@ -304,6 +304,7 @@ async function fetchAllGames(params) {
   const includeGamerPower = params.get('gamerpower') !== 'false';
   const includeAndroid = params.get('android') !== 'false';
   const includeIOS = params.get('ios') !== 'false';
+  const includeMrMad = params.get('mrmad') !== 'false';
 
   // Fetch all sources in parallel (Reddit disabled)
   const results = await Promise.allSettled([
@@ -315,6 +316,11 @@ async function fetchAllGames(params) {
     includeIOS ? fetchNewMobileLife() : Promise.resolve([]),
     includeEpic ? fetchEpicFreeGames() : Promise.resolve([]),
     includeGamerPower ? fetchGamerPowerGames() : Promise.resolve([]),
+    // iOS: MR.MAD 瘋先生 (Apple-only; LAST in the array on purpose — the
+    // uniqueMap dedup below is first-wins, so when the same ios:id app also
+    // comes from CheapCharts/NewMobileLife their cleaner entries keep the
+    // card and the mrmad copy is silently absorbed)
+    includeMrMad ? fetchMrMadFreeApps() : Promise.resolve([]),
   ]);
 
   const allGames = [];
@@ -593,6 +599,143 @@ async function fetchNewMobileLife() {
   }
 }
 
+/**
+ * Fetch free iOS apps from MR.MAD (瘋先生, mrmad.com.tw) — Apple-only edition.
+ * User verdict 2026-11-30: 「我完全直拿apps.apple.com的游戏，就是如果不是苹果的
+ * 都不拿」+ 「要怎样确定这个app不会出现两次」. Uniqueness answer: every item is
+ * emitted with the CANONICAL https://apps.apple.com/app/id<NNN> open_giveaway,
+ * so normalizeUrl() yields the same ios:id<NNN> identity CheapCharts /
+ * NewMobileLife already use — the shared uniqueMap dedup in fetchAllGames
+ * absorbs cross-source duplicates (first-wins; mrmad is polled LAST in the
+ * results array, so the cleaner existing entries keep the card).
+ *
+ * Pipeline — mrmad feeds ship EXCERPT-only RSS (no content:encoded, verified
+ * 2026-11-30), unlike NewMobileLife, so the store link comes from the article
+ * page itself:
+ *   1. parse BOTH feeds (category 限時免費 + tag 限免), dedupe by article link;
+ *   2. category gate: keep only items whose RSS <category> set mentions
+ *      ios/iphone (mrmad tags inconsistently as iphone / ios / iOS遊戲 —
+ *      per user 「我看到 <category>iphone</category> 这个可以识别到」). Pure
+ *      Android/PC giveaways carry no Apple category and are skipped cheaply;
+ *   3. fetch each candidate article (CF-cached 24h — WP article markup is
+ *      immutable) and take the FIRST apps.apple.com .../id<NNN> link. No link
+ *      → item DROPPED (never pollute the feed with untrackable entries; e.g.
+ *      DearMob installer / Ubisoft launcher giveaways stay out by design);
+ *   4. iTunes lookup by id (keyless, CORS-open) for the OFFICIAL app name +
+ *      artwork — fixes the 「名字很乱」news-headline problem at the source.
+ *      Lookup miss (delisted app / rate limit) falls back to the 《…》 name or
+ *      headline, keeping the item usable; the ios:id key never depends on it.
+ * Price: only US$ 原價 amounts are parsed; NT$ is deliberately NOT used so the
+ * wallet total never mixes currencies — those items simply show "Free".
+ * GET /api/mrmad
+ */
+async function fetchMrMadFreeApps() {
+  try {
+    const feedUrls = [
+      'https://mrmad.com.tw/category/3c-information/free-app/feed',
+      'https://mrmad.com.tw/tag/' + encodeURIComponent('限免') + '/feed',
+    ];
+    const feedTexts = await Promise.allSettled(
+      feedUrls.map((u) =>
+        fetch(u, {
+          headers: { 'User-Agent': 'LootRadar/1.0 (Personal Project)' },
+          cf: { cacheTtl: 7200, cacheEverything: true },
+        }).then((r) => (r.ok ? r.text() : ''))
+      )
+    );
+
+    // Step 1+2: collect Apple-categorized candidate articles, deduped by link
+    const byLink = new Map();
+    for (const ft of feedTexts) {
+      if (ft.status !== 'fulfilled' || !ft.value) continue;
+      const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+      let match;
+      while ((match = itemRegex.exec(ft.value)) !== null) {
+        const item = match[1];
+        const linkMatch = item.match(/<link>(.*?)<\/link>/);
+        const link = linkMatch ? linkMatch[1].trim() : '';
+        if (!link || byLink.has(link)) continue;
+        const cats = item.match(/<category>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/category>/g) || [];
+        if (!cats.some((c) => /ios|iphone/i.test(c))) continue; // Apple-only gate
+        const titleMatch = item.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/);
+        const pubMatch = item.match(/<pubDate>(.*?)<\/pubDate>/);
+        byLink.set(link, {
+          link,
+          title: titleMatch ? titleMatch[1].trim() : '',
+          pubDate: pubMatch ? pubMatch[1] : '',
+        });
+      }
+    }
+
+    // newest first; hard cap keeps one worker run's fan-out bounded
+    const candidates = Array.from(byLink.values())
+      .sort((a, b) => new Date(b.pubDate || 0) - new Date(a.pubDate || 0))
+      .slice(0, 10);
+
+    // Step 3: article HTML → first apps.apple.com numeric app id
+    const fetched = await Promise.allSettled(
+      candidates.map(async (c) => {
+        const res = await fetch(c.link, {
+          headers: { 'User-Agent': 'LootRadar/1.0 (Personal Project)' },
+          cf: { cacheTtl: 86400, cacheEverything: true },
+        });
+        if (!res.ok) return null;
+        const html = await res.text();
+        const idMatch = html.match(/apps\.apple\.com\/[^"'\s<>]*?id(\d{4,})/i);
+        if (!idMatch) return null;
+        return { ...c, appId: idMatch[1] };
+      })
+    );
+
+    // mrmad-internal dedup: same app reported in two articles → newest wins
+    // (candidates are already newest-first, so first insert wins)
+    const byId = new Map();
+    for (const f of fetched) {
+      if (f.status === 'fulfilled' && f.value && !byId.has(f.value.appId)) {
+        byId.set(f.value.appId, f.value);
+      }
+    }
+
+    // Step 4: official name + artwork via iTunes lookup; graceful fallback
+    const apps = [];
+    for (const a of byId.values()) {
+      let title = '';
+      let image = '';
+      try {
+        const lres = await fetch('https://itunes.apple.com/lookup?id=' + a.appId, {
+          cf: { cacheTtl: 86400, cacheEverything: true },
+        });
+        if (lres.ok) {
+          const j = await lres.json();
+          if (j && j.resultCount > 0 && j.results && j.results[0]) {
+            title = j.results[0].trackName || '';
+            image = (j.results[0].artworkUrl100 || '').replace('100x100', '400x400');
+          }
+        }
+      } catch (e) {
+        /* delisted app / rate limit → headline fallback below */
+      }
+      if (!title) {
+        const book = a.title.match(/《(.*?)》/);
+        title = book ? book[1] : a.title;
+      }
+      const usd = a.title.match(/(?:US\s*\$|USD\s*\$?)\s*([0-9][0-9,.]*)/);
+      apps.push({
+        title,
+        image: image || 'https://images.unsplash.com/photo-1591337676887-a21bfc42dd5b?w=400&h=200&fit=crop',
+        worth: usd ? '$' + usd[1] : 'Free',
+        platforms: 'iOS',
+        open_giveaway: 'https://apps.apple.com/app/id' + a.appId,
+        published_date: a.pubDate ? new Date(a.pubDate).toISOString() : new Date().toISOString(),
+        source: 'MR.MAD',
+      });
+    }
+    return apps;
+  } catch (err) {
+    return [];
+  }
+}
+
 // Main request handler
 export default {
   async fetch(request) {
@@ -676,6 +819,18 @@ export default {
       }
     }
 
+    // Route: GET /api/mrmad (iOS free apps from MR.MAD 瘋先生)
+    if (pathname === '/api/mrmad') {
+      try {
+        const apps = await fetchMrMadFreeApps();
+        return new Response(JSON.stringify(apps), {
+          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+        });
+      } catch (err) {
+        return errorResponse('Failed to fetch MR.MAD apps: ' + err.message);
+      }
+    }
+
     // Route: GET /api/all-games
     if (pathname === '/api/all-games') {
       try {
@@ -699,7 +854,8 @@ export default {
             'GET /api/epic-free': 'Fetch Epic Games free titles',
             'GET /api/android-free': 'Scrape free Android apps from AppSales',
             'GET /api/newmobilelife': 'Fetch free iOS apps from NewMobileLife (流動日報)',
-            'GET /api/all-games': 'Aggregate all sources (gamerpower + reddit + epic + android + newmobilelife)',
+            'GET /api/mrmad': 'Fetch free iOS apps from MR.MAD (瘋先生) — Apple-only, store id keyed',
+            'GET /api/all-games': 'Aggregate all sources (gamerpower + reddit + epic + android + newmobilelife + mrmad)',
           },
           params: {
             reddit: 'true|false (default: true)',

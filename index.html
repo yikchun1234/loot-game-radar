@@ -9605,6 +9605,11 @@
                 // show (and safe-merge-match on) the REAL store URL.
                 const originalUrl = claimed ? (claimed.open_giveaway || url) : ((deleted && deleted.originalUrl) || denormalizeUrl(url));
 
+                // 2026.11.30.1 IGNORE NAME VIEW: verifiable store package ID of
+                // this record (computed in BOTH modes; only the loose-mode ignore
+                // registry reads it — same ID = same app = never ignorable).
+                const idn = window.tdupIdentityOf ? window.tdupIdentityOf({ normalizedId: normalizedId, url: url, originalUrl: originalUrl }) : '';
+
                 // 2026.11.12.4: link identity — trustworthy store package IDs only
                 // (gplay/ios/steam/epic/gog). 'gp:' gamerpower slugs are per-OFFER
                 // redirects, NOT app identity (2026.11.12 false-merge lesson).
@@ -9635,6 +9640,7 @@
                     url: url,
                     normalizedId: normalizedId,
                     identity: identity,
+                    idn: idn,
                     originalUrl: originalUrl,
                     platforms: platforms || '-',
                     claimed: !!claimed,
@@ -9653,14 +9659,27 @@
                 });
             });
 
-            const dupGroups = Object.entries(groups)
+            let dupGroups = Object.entries(groups)
                 .filter(([, g]) => g.entries.length > 1)
                 .sort((a, b) => a[0].localeCompare(b[0]));
+
+            // --- 2026.11.30.1 IGNORE NAME VIEW (user verdicts: standalone
+            // registry key · same app never ignorable · bottom summary + UNDO) ---
+            // LOOSE mode only: entries the user marked as "same name, DIFFERENT
+            // app" drop out of the red groups. A group whose members are ALL
+            // ignored vanishes entirely (it lives in the purple summary below);
+            // a group REAPPEARS the moment a NEW un-ignored same-name app lands.
+            if (!strict) {
+                const ign = window.tdupIgnoreList();
+                dupGroups.forEach(([, g]) => g.entries.forEach(e => { e.__ignored = window.tdupIgnoredBy(ign, e); }));
+                dupGroups = dupGroups.filter(([, g]) => g.entries.some(e => !e.__ignored));
+            }
 
             if (dupGroups.length === 0) {
                 deleteBtn.classList.add('hidden');
                 if (mergeBtn) mergeBtn.classList.add('hidden');
                 window._tdupMergePlans = [];
+                window._tdupIgnorePlans = [];
                 let okHtml = '<div class="p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-500 text-[11px] font-bold">';
                 okHtml += '<i class="ph-bold ph-check-circle mr-1"></i> ';
                 okHtml += strict
@@ -9669,7 +9688,8 @@
                 if (strict && noIdCount > 0) okHtml += ' <span class="text-gray-400 font-normal">(' + noIdCount + ' entries have no store-link ID and were NOT touched — turn APP STRICT off for the legacy name view)</span>';
                 if (!strict && noTitleCount > 0) okHtml += ' <span class="text-gray-400 font-normal">(' + noTitleCount + ' entries have no title and were skipped)</span>';
                 okHtml += '</div>';
-                report.innerHTML = okHtml;
+                // 2026.11.30.1: the ignore registry stays manageable even when every group is currently ignored
+                report.innerHTML = okHtml + (!strict ? window.tdupIgnoreSummaryHtml() : '');
                 return;
             }
 
@@ -9677,6 +9697,7 @@
             // 2026.09.04.2: safe-merge plans are rebuilt on every render —
             // group buttons reference them by index.
             window._tdupMergePlans = [];
+            window._tdupIgnorePlans = [];
             let html = '<div class="flex gap-3 mb-3 flex-wrap">';
             html += `<span class="px-2 py-1 bg-teal-500/10 text-teal-500 rounded text-[10px] font-bold">${dupGroups.length} groups (${totalExtra} ${strict ? 'same-link' : 'same-name'} entries)</span>`;
             if (strict && noIdCount > 0) html += `<span class="px-2 py-1 bg-amber-500/10 text-amber-500 rounded text-[10px] font-bold" title="APP STRICT never touches records whose app link has no verifiable store package ID (old data). Turn APP STRICT off for the legacy name-based view.">${noIdCount} entries NOT touched (no store-link ID)</span>`;
@@ -9684,7 +9705,7 @@
             html += '</div>';
             html += strict
                 ? '<div class="text-[10px] text-amber-500/90 mb-3"><b>APP STRICT is ON</b> (dedup only after CHECKING THE APP LINK): entries group ONLY when their app link resolves to the SAME store package ID (Play Store / App Store / Steam / Epic / GOG). Different package IDs are DIFFERENT apps even when the names match. Records whose link carries no verifiable ID (old data) are NEVER touched here — turn APP STRICT off for the legacy name-based cleanup view. KEEP = the recommended entry. Tap the trash button on ANY card to delete that exact entry on the spot — or tick checkboxes and use Delete Selected for a batch. Groups whose entries share an EXACTLY identical URL get a green MERGE button (safe merge: oldest data wins, key becomes canonical, highest status wins). Note: a LIVE entry is still served by an upstream feed — deleting its record will not remove it from the feed; mark it Not Interested instead.</div>'
-                : '<div class="text-[10px] text-gray-400 mb-3">Grouped by identical name + platform across ALL tracked apps (claimed + tracked + deleted). Same name on DIFFERENT platforms = separate giveaways, not grouped. KEEP = the recommended entry. Tap the trash button on ANY card (left or right) to delete that exact entry on the spot — or tick checkboxes and use Delete Selected for a batch. Groups whose entries share an EXACTLY identical URL get a green MERGE button: the OLDEST record survives (missing fields filled from the newer one), its key is updated to the canonical form, and the highest status wins (claimed &gt; paywall &gt; accidental &gt; expired &gt; failed &gt; tracked). Note: a LIVE entry is still served by an upstream feed — deleting its record will not remove it from the feed (it gets re-tracked on the next refresh); mark it Not Interested instead.</div>';
+                : '<div class="text-[10px] text-gray-400 mb-3">Grouped by identical name + platform across ALL tracked apps (claimed + tracked + deleted). Same name on DIFFERENT platforms = separate giveaways, not grouped. KEEP = the recommended entry. Tap the trash button on ANY card (left or right) to delete that exact entry on the spot — or tick checkboxes and use Delete Selected for a batch. Groups whose entries share an EXACTLY identical URL get a green MERGE button: the OLDEST record survives (missing fields filled from the newer one), its key is updated to the canonical form, and the highest status wins (claimed &gt; paywall &gt; accidental &gt; expired &gt; failed &gt; tracked). Note: a LIVE entry is still served by an upstream feed — deleting its record will not remove it from the feed (it gets re-tracked on the next refresh); mark it Not Interested instead. Groups whose entries are verifiably DIFFERENT apps (identical name + platform, different URLs, no shared store package ID) also get a purple IGNORE button — ignored apps leave this view until a NEW same-name app appears, and you can sort / UNDO them any time in the IGNORED summary at the bottom.</div>';
 
             const fmtDate = ts => ts ? new Date(ts).toLocaleString() : '-';
             // 2026.09.03.1: escape titles embedded in data-title attributes
@@ -9710,6 +9731,7 @@
                 const hasDate = e => !!(e.claimedDate || e.trackDate || e.dealDate);
                 const newestTs = e => Math.max(e.claimedDate, e.trackDate, e.dealDate, e.deletedDate);
                 const sorted = [...group.entries].sort((a, b) => {
+                    if (!!a.__ignored !== !!b.__ignored) return a.__ignored ? 1 : -1; // 2026.11.30.1: ignored sink to the back
                     if (hasDate(a) !== hasDate(b)) return hasDate(a) ? -1 : 1;
                     if (hasDate(a)) {
                         if (a.claimed !== b.claimed) return a.claimed ? -1 : 1;
@@ -9719,8 +9741,15 @@
                     }
                     return newestTs(b) - newestTs(a); // all empty -> newest (best effort)
                 });
-                const keep = sorted[0];
-                const extras = sorted.slice(1);
+                // 2026.11.30.1: KEEP/extras consider ONLY un-ignored members —
+                // an ignored app is never a delete recommendation. Ignored
+                // members still render as gray IGNORED context cards (no
+                // actions). In strict mode __ignored is never set, so this
+                // partition is a pass-through (unig = sorted, igns = []).
+                const unig = sorted.filter(e => !e.__ignored);
+                const igns = sorted.filter(e => !!e.__ignored);
+                const keep = unig[0];
+                const extras = unig.slice(1);
 
                 // 2026.09.04.2: find SAFE merge pairs in this group — entries
                 // whose URL strings match EXACTLY (user rule: 必须一字不差)
@@ -9738,6 +9767,17 @@
                 html += `<span class="text-[10px] px-1.5 py-0.5 bg-teal-500/10 text-teal-500 rounded font-bold">${sorted.length} entries</span>`;
                 if (groupPlanIdxs.length) {
                     html += `<button onclick="mergeTrackedDupGroup(this)" data-plan-idxs="${groupPlanIdxs.join(',')}" title="URL matches EXACTLY — safe to merge: oldest data wins, key becomes canonical (gplay form), highest status wins (claimed > paywall > accidental > expired > failed > tracked), the redundant newer record is removed" class="tdup-merge-btn ml-auto px-2 py-0.5 text-[9px] font-bold bg-green-500/15 text-green-500 hover:bg-green-500/30 rounded transition-colors flex-shrink-0"><i class="ph-bold ph-git-merge"></i> MERGE</button>`;
+                }
+                // 2026.11.30.1: purple IGNORE (legacy name view only). Gated on
+                // EVERY pair in the group being a verifiably different app —
+                // same key / same URL / same store package ID anywhere in the
+                // group means there is a REAL duplicate here: MERGE or DELETE
+                // that pair first, no ignoring. Plan = the un-ignored members.
+                // (Merge plans and IGNORE can never coexist: identical URL ⇒ sameApp ⇒ no IGNORE.)
+                if (!strict && window.tdupGroupIgnorable(sorted)) {
+                    const pi = window._tdupIgnorePlans.length;
+                    window._tdupIgnorePlans.push(unig.map(e => ({ k: e.url, u: e.originalUrl || '', i: e.idn || '', ti: group.title, p: group.platforms })));
+                    html += `<button onclick="applyTdupIgnore(this)" data-plan-idx="${pi}" title="These apps share a NAME but are DIFFERENT apps (different URLs, no shared store package ID). Ignore them: the group leaves this view until a NEW same-name app appears. Undo anytime in the IGNORED list below." class="tdup-ignore-btn ml-auto px-2 py-0.5 text-[9px] font-bold bg-purple-500/15 text-purple-400 hover:bg-purple-500/30 rounded transition-colors flex-shrink-0"><i class="ph-bold ph-user-slash"></i> IGNORE (DIFFERENT APPS)</button>`;
                 }
                 html += `</div>`;
 
@@ -9792,11 +9832,32 @@
                     html += `</div></div></div>`;
                     checkboxIdx++;
                 });
+
+                // 2026.11.30.1: already-ignored members ride along as gray
+                // context cards — no trash, no checkbox: the user already said
+                // "different app", so they are NOT delete candidates.
+                igns.forEach(entry => {
+                    const gImg = entry.image ? `<img src="${entry.image}" class="w-8 h-8 rounded object-cover flex-shrink-0" onerror="this.style.display='none'">` : '';
+                    html += `<div class="flex-shrink-0 w-[240px] snap-start p-2 bg-gray-500/10 border border-gray-500/30 rounded-lg opacity-75">`;
+                    html += `<div class="text-[10px] font-bold text-gray-400 flex items-center gap-1 flex-wrap mb-1.5"><i class="ph-bold ph-user-slash"></i> IGNORED ${statusHtml(entry)} ${liveBadge(entry)}</div>`;
+                    html += `<div class="flex items-start gap-2">${gImg}<div class="min-w-0 flex-1">`;
+                    html += `<div class="text-[10px] text-gray-500"><span class="font-bold text-gray-400">Platform:</span> ${entry.platforms}</div>`;
+                    html += `<div class="text-[10px] text-gray-500"><span class="font-bold text-gray-400">Key:</span> <span class="font-mono break-all">${entry.url}</span></div>`;
+                    if (entry.originalUrl && entry.originalUrl !== entry.url) {
+                        html += `<div class="text-[10px] text-gray-500"><span class="font-bold text-gray-400">URL:</span> <span class="font-mono break-all">${entry.originalUrl}</span></div>`;
+                    }
+                    html += `<div class="text-[9px] text-gray-500 mt-1">undo via the IGNORED list below</div>`;
+                    html += `</div></div></div>`;
+                });
+
                 html += `</div>`; // close swipe row
                 html += `</div>`; // close group
             });
 
             // Render FIRST, then decide button visibility from THIS render's count
+            // 2026.11.30.1: purple IGNORED summary (sort + per-row UNDO) pinned
+            // under the groups — legacy name view only.
+            html += (!strict ? window.tdupIgnoreSummaryHtml() : '');
             report.innerHTML = html;
             if (checkboxIdx > 0) {
                 deleteBtn.classList.remove('hidden');
@@ -9860,6 +9921,114 @@
         // Paint the persisted mode onto the button at boot (isTdupStrict is
         // try-guarded, so this is safe even where localStorage throws).
         try { if (document.getElementById('dev-tdup-strict-btn')) window.renderTdupStrictBtn(); } catch (e) { }
+
+        // ===== 2026.11.30.1 IGNORE NAME VIEW (Same-Name Duplicates panel ONLY) =====
+        // User verdicts: (1) STANDALONE registry key — app records stay untouched
+        // (equivalent to per-entry flags, rollback-clean, auto-carried by the OPFS
+        // snapshot since the key wears the lootradar_ prefix); (2) two entries that
+        // are the SAME app (same storage key / same URL / same verifiable store
+        // package ID) are NEVER ignorable — "ignore" means genuinely different
+        // apps that merely share a name; (3) bottom summary the user can sort and
+        // UNDO row by row. Scope: read-time filter in LOOSE (legacy name) mode —
+        // APP STRICT grouping is byte-untouched, and nothing outside this dev
+        // panel changes.
+        const TDUP_IGNORE_KEY = 'lootradar_tdup_ignore';
+        let TDUP_IGNSORT = { f: 't', asc: false }; // summary sort state (Name/Platform/Added)
+        window.tdupIgnoreList = function() {
+            try {
+                const a = JSON.parse(localStorage.getItem(TDUP_IGNORE_KEY) || '[]');
+                return Array.isArray(a) ? a.filter(r => r && typeof r === 'object' && typeof r.k === 'string' && r.k) : [];
+            } catch (e) { return []; }
+        };
+        window.tdupIgnoreSave = function(list) {
+            try { localStorage.setItem(TDUP_IGNORE_KEY, JSON.stringify(list)); } catch (e) { }
+        };
+        window.tdupIdentityOf = function(e) {
+            if (!window.tdupTrustedId || !e) return '';
+            return window.tdupTrustedId(e.normalizedId) || window.tdupTrustedId(e.url) || window.tdupTrustedId(e.originalUrl) || '';
+        };
+        window.tdupIgnoredBy = function(list, e) {
+            const id = e.idn || '';
+            for (let i = 0; i < list.length; i++) {
+                const r = list[i];
+                if (r.k === e.url) return true;                                   // same storage key
+                if (r.u && r.u === e.originalUrl) return true;                     // same app link
+                if (id && r.i && r.i === id) return true;                          // same store package ID
+            }
+            return false;
+        };
+        window.tdupSameApp = function(a, b) {
+            if (a.url === b.url) return true;
+            if (a.originalUrl && b.originalUrl && a.originalUrl === b.originalUrl) return true;
+            const ia = a.idn || '', ib = b.idn || '';
+            return !!ia && ia === ib;
+        };
+        window.tdupGroupIgnorable = function(entries) {
+            if (!Array.isArray(entries) || entries.length < 2) return false;
+            for (let i = 0; i < entries.length; i++)
+                for (let j = i + 1; j < entries.length; j++)
+                    if (window.tdupSameApp(entries[i], entries[j])) return false;  // a REAL duplicate sits here
+            return true;
+        };
+        window.applyTdupIgnore = function(btn) {
+            const idx = parseInt(btn && btn.dataset ? btn.dataset.planIdx : '', 10);
+            const plan = (window._tdupIgnorePlans || [])[idx];
+            if (!Array.isArray(plan) || plan.length === 0) return;
+            if (!confirm('Ignore ' + plan.length + ' entries as "same name, DIFFERENT apps"?\n\n"' + (plan[0].ti || '') + '" stops showing in the legacy name view unless a NEW same-name app appears. Undo anytime from the IGNORED list below.')) return;
+            const list = window.tdupIgnoreList();
+            const have = new Set(list.map(r => r.k));
+            const now = Date.now();
+            plan.forEach(p => {
+                if (have.has(p.k)) return;
+                list.push({ k: p.k, u: p.u || '', i: p.i || '', ti: p.ti || '', p: p.p || '', t: now });
+            });
+            window.tdupIgnoreSave(list);
+            detectTrackedDuplicates(); // refresh the group list in place
+        };
+        window.tdupUndoIgnore = function(btn) {
+            const k = btn && btn.dataset ? btn.dataset.ignoreKey : '';
+            if (!k) return;
+            window.tdupIgnoreSave(window.tdupIgnoreList().filter(r => r.k !== k));
+            detectTrackedDuplicates();
+        };
+        window.tdupIgnoreSortField = function(f) {
+            if (TDUP_IGNSORT.f === f) { TDUP_IGNSORT.asc = !TDUP_IGNSORT.asc; }
+            else { TDUP_IGNSORT.f = f; TDUP_IGNSORT.asc = (f !== 't'); } // Added defaults newest-first
+            detectTrackedDuplicates();
+        };
+        window.tdupIgnoreSummaryHtml = function() {
+            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const list = window.tdupIgnoreList();
+            const pill = (f, label) => '<button onclick="tdupIgnoreSortField(\'' + f + '\')" class="px-1.5 py-0.5 text-[9px] font-bold rounded ' +
+                (TDUP_IGNSORT.f === f ? 'bg-purple-500/25 text-purple-300' : 'bg-gray-500/15 text-gray-400 hover:bg-gray-500/30') +
+                ' transition-colors">' + label + (TDUP_IGNSORT.f === f ? (TDUP_IGNSORT.asc ? ' ▲' : ' ▼') : '') + '</button>';
+            let h = '<div class="mt-4 p-3 bg-purple-500/5 border border-purple-500/20 rounded-lg">';
+            h += '<div class="flex items-center gap-2 flex-wrap mb-2"><span class="font-bold text-[11px] text-purple-400"><i class="ph-bold ph-user-slash"></i> IGNORED (SAME NAME · DIFFERENT APPS) · ' + list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') + '</span>';
+            if (list.length > 1) h += '<span class="flex items-center gap-1 ml-auto">' + pill('ti', 'Name') + pill('p', 'Platform') + pill('t', 'Added') + '</span>';
+            h += '</div>';
+            if (list.length === 0) {
+                h += '<div class="text-[10px] text-gray-400">Nothing ignored yet. In this legacy name view, groups whose entries are verifiably DIFFERENT apps (identical name, different URLs, no shared store package ID) get a purple IGNORE button — ignored apps vanish from the red list and are managed here (sort / UNDO).</div>';
+                return h + '</div>';
+            }
+            const rows = list.slice().sort((a, b) => {
+                const s = TDUP_IGNSORT.asc ? 1 : -1;
+                if (TDUP_IGNSORT.f === 't') return s * ((a.t || 0) - (b.t || 0));
+                return s * String(a[TDUP_IGNSORT.f] || '').localeCompare(String(b[TDUP_IGNSORT.f] || ''));
+            });
+            h += '<div class="space-y-1">';
+            rows.forEach(r => {
+                const d = r.t ? new Date(r.t).toLocaleDateString() : '-';
+                h += '<div class="flex items-center gap-2 text-[10px] text-gray-400 bg-gray-500/10 rounded px-2 py-1">';
+                h += '<span class="font-bold text-gray-300 flex-shrink-0">' + (esc(r.ti) || '(untitled)') + '</span>';
+                if (r.p && r.p !== '-') h += '<span class="px-1 py-0.5 bg-blue-500/10 text-blue-400 rounded text-[9px] font-bold flex-shrink-0">' + esc(r.p) + '</span>';
+                h += '<span class="font-mono break-all flex-1 min-w-0" title="' + esc(r.u || r.k) + '">' + esc(r.k) + '</span>';
+                h += '<span class="text-gray-500 flex-shrink-0">' + d + '</span>';
+                h += '<button onclick="tdupUndoIgnore(this)" data-ignore-key="' + esc(r.k) + '" title="Remove from the ignore list — this app goes back into the same-name groups" class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 rounded transition-colors flex-shrink-0"><i class="ph-bold ph-arrow-u-up-left"></i> UNDO</button>';
+                h += '</div>';
+            });
+            h += '</div></div>';
+            return h;
+        };
 
         // Permanently delete the ticked same-name entries (full tracked-app
         // delete: claimed library + publish_dates + deleted history, same core
@@ -10171,7 +10340,8 @@
                 'lootradar_remember_filters': 'Remember My Filters switch',
                 'lootradar_expiring_filter': 'Expiring Soon filter state',
                 'lootradar_platform_tab': 'Last selected platform tab',
-                'lootradar_feed_status_filter_v1': 'Feed filter legacy alias'
+                'lootradar_feed_status_filter_v1': 'Feed filter legacy alias',
+                'lootradar_tdup_ignore': 'Same-Name Duplicates ignore registry (same name, verifiably different apps — legacy name view only)'
             };
             const BOOKKEEP = OPFS_BOOKKEEP;
             const inDS = {};
@@ -13497,7 +13667,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.11.20.2';
+        window.BUILD_VERSION = '2026.11.30.1';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

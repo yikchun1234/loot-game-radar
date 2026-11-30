@@ -9934,6 +9934,7 @@
         // panel changes.
         const TDUP_IGNORE_KEY = 'lootradar_tdup_ignore';
         let TDUP_IGNSORT = { f: 't', asc: false }; // summary sort state (Name/Platform/Added)
+        let TDUP_IGN_OPEN = false; // summary starts COLLAPSED (user: 「开始可以关起来先」) — header click toggles; lives in this closure so it survives panel rescans within the session, resets to collapsed on page reload
         window.tdupIgnoreList = function() {
             try {
                 const a = JSON.parse(localStorage.getItem(TDUP_IGNORE_KEY) || '[]');
@@ -9996,20 +9997,30 @@
             else { TDUP_IGNSORT.f = f; TDUP_IGNSORT.asc = (f !== 't'); } // Added defaults newest-first
             detectTrackedDuplicates();
         };
+        window.tdupIgnoreToggle = function() {
+            TDUP_IGN_OPEN = !TDUP_IGN_OPEN;
+            detectTrackedDuplicates(); // re-render the panel; open state persists in this closure
+        };
         window.tdupIgnoreSummaryHtml = function() {
             const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const list = window.tdupIgnoreList();
             const pill = (f, label) => '<button onclick="tdupIgnoreSortField(\'' + f + '\')" class="px-1.5 py-0.5 text-[9px] font-bold rounded ' +
                 (TDUP_IGNSORT.f === f ? 'bg-purple-500/25 text-purple-300' : 'bg-gray-500/15 text-gray-400 hover:bg-gray-500/30') +
                 ' transition-colors">' + label + (TDUP_IGNSORT.f === f ? (TDUP_IGNSORT.asc ? ' ▲' : ' ▼') : '') + '</button>';
+            // 2026.11.30.3 collapsible summary (user: 「那个div 也要可以做收放。
+            // 我觉得开始可以关起来先。因为不会弄到用户乱」): collapsed by default —
+            // the header (caret + title + count) is the click target; rows and sort
+            // pills only render when open. Display-only, registry untouched.
+            const open = TDUP_IGN_OPEN;
             let h = '<div class="mt-4 p-3 bg-purple-500/5 border border-purple-500/20 rounded-lg">';
-            h += '<div class="flex items-center gap-2 flex-wrap mb-2"><span class="font-bold text-[11px] text-purple-400"><i class="ph-bold ph-user-slash"></i> IGNORED (SAME NAME · DIFFERENT APPS) · ' + list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') + '</span>';
-            if (list.length > 1) h += '<span class="flex items-center gap-1 ml-auto">' + pill('ti', 'Name') + pill('p', 'Platform') + pill('t', 'Added') + '</span>';
+            h += '<div onclick="tdupIgnoreToggle()" title="' + (open ? 'Collapse' : 'Expand') + ' the ignored list" class="flex items-center gap-2 flex-wrap' + (open ? ' mb-2' : '') + ' cursor-pointer select-none"><i class="ph-bold ' + (open ? 'ph-caret-down' : 'ph-caret-right') + ' text-purple-400"></i><span class="font-bold text-[11px] text-purple-400"><i class="ph-bold ph-user-slash"></i> IGNORED (SAME NAME · DIFFERENT APPS) · ' + list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') + '</span>';
+            if (list.length > 1 && open) h += '<span class="flex items-center gap-1 ml-auto">' + pill('ti', 'Name') + pill('p', 'Platform') + pill('t', 'Added') + '</span>';
             h += '</div>';
             if (list.length === 0) {
                 h += '<div class="text-[10px] text-gray-400">Nothing ignored yet. In this legacy name view, groups whose entries are verifiably DIFFERENT apps (identical name, different URLs, no shared store package ID) get a purple IGNORE button — ignored apps vanish from the red list and are managed here (sort / UNDO).</div>';
                 return h + '</div>';
             }
+            if (!open) return h + '</div>';
             const rows = list.slice().sort((a, b) => {
                 const s = TDUP_IGNSORT.asc ? 1 : -1;
                 if (TDUP_IGNSORT.f === 't') return s * ((a.t || 0) - (b.t || 0));
@@ -13685,7 +13696,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.11.30.2';
+        window.BUILD_VERSION = '2026.11.30.3';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

@@ -625,13 +625,17 @@ async function fetchNewMobileLife() {
  *      largest square mzstatic icon (official name/artwork — fixes the
  *      「名字很乱」news-headline problem at the source; 2026-11-30: iTunes
  *      lookup REMOVED, blocked from both CF egress and the user network).
- *      Page miss (delisted 404 / unreachable) falls back to the 《…》 name or
- *      headline, keeping the item usable; the ios:id key never depends on it.
- * Price: only US$ 原價 amounts are parsed; NT$ is deliberately NOT used so the
- * wallet total never mixes currencies — those items simply show "Free".
+ *      NO real artwork (delisted 404 / region-blocked / page unreachable)
+ *      → item DROPPED entirely per user rule 「如果mr.mad没有照片的话，
+ *      都不要display吧」 — no placeholder images ever enter the feed.
+ * Price (2026-11-30, part 2): parsed from headline AND article body — explicit
+ * US$ (or trailing 美元/美金) wins; NT$ / 原價…元 (TW site convention) is
+ * converted at a static TWD-per-USD rate so the wallet total never mixes raw
+ * currencies; vague text (近千元/數百元, no digits) stays "Free".
  * GET /api/mrmad
  */
 async function fetchMrMadFreeApps() {
+  const MR_MAD_TWD_PER_USD = 31.5; // static approximation — revisit quarterly
   try {
     const feedUrls = [
       'https://mrmad.com.tw/category/3c-information/free-app/feed',
@@ -685,7 +689,14 @@ async function fetchMrMadFreeApps() {
         const html = await res.text();
         const idMatch = html.match(/apps\.apple\.com\/[^"'\s<>]*?id(\d{4,})/i);
         if (!idMatch) return null;
-        return { ...c, appId: idMatch[1] };
+        // Visible text for 原價 extraction (2026-11-30: prices live in the BODY,
+        // not the headline — title-only parsing left most items at "Free").
+        const bodyText = html
+          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .slice(0, 40000);
+        return { ...c, appId: idMatch[1], priceText: c.title + ' ' + bodyText };
       })
     );
 
@@ -735,15 +746,33 @@ async function fetchMrMadFreeApps() {
       } catch (e) {
         /* store page unreachable / delisted 404 → headline fallback below */
       }
+      // User rule 2026-11-30: 「如果mr.mad没有照片的话，都不要display吧」 —
+      // no real artwork means delisted / region-blocked / unreachable: hide it
+      // instead of showing an unsplash placeholder + headline card.
+      if (!image) continue;
       if (!title) {
         const book = a.title.match(/《(.*?)》/);
         title = book ? book[1] : a.title;
       }
-      const usd = a.title.match(/(?:US\s*\$|USD\s*\$?)\s*([0-9][0-9,.]*)/);
+      // 原價 from headline + body. Explicit US$ (before OR after the number)
+      // wins; NT$ and bare 原價…元 (TW site = New NT$) are converted at the
+      // static rate so client sort/wallet math stay single-currency USD.
+      // matchAll + first POSITIVE value: mrmad tutorials litter the body with
+      // 「NT$0」 checkpoint instructions (live-verified on the Pixie article) —
+      // a first-match regex would latch onto 0 and lose the real price.
+      let usdVal = 0;
+      const pt = a.priceText || a.title;
+      const pnum = (s) => parseFloat(String(s).replace(/,/g, ''));
+      const usCands = [...pt.matchAll(/(?:US\s*\$|USD\s*\$?)\s*([0-9][0-9,.]*)/gi), ...pt.matchAll(/([0-9][0-9,.]*)\s*(?:美元|美金)/g)];
+      for (const m of usCands) { const v = pnum(m[1]); if (v > 0) { usdVal = v; break; } }
+      if (!usdVal) {
+        const twCands = [...pt.matchAll(/NT\s?\$\s*([0-9][0-9,.]*)/gi), ...pt.matchAll(/原[價价]\s*([0-9][0-9,.]*)\s*元/g)];
+        for (const m of twCands) { const v = pnum(m[1]); if (v > 0) { usdVal = v / MR_MAD_TWD_PER_USD; break; } }
+      }
       apps.push({
         title,
-        image: image || 'https://images.unsplash.com/photo-1591337676887-a21bfc42dd5b?w=400&h=200&fit=crop',
-        worth: usd ? '$' + usd[1] : 'Free',
+        image,
+        worth: usdVal ? '$' + usdVal.toFixed(2) : 'Free',
         platforms: 'iOS',
         open_giveaway: storeUrl,
         published_date: a.pubDate ? new Date(a.pubDate).toISOString() : new Date().toISOString(),

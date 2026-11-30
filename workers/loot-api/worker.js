@@ -621,9 +621,11 @@ async function fetchNewMobileLife() {
  *      immutable) and take the FIRST apps.apple.com .../id<NNN> link. No link
  *      → item DROPPED (never pollute the feed with untrackable entries; e.g.
  *      DearMob installer / Ubisoft launcher giveaways stay out by design);
- *   4. iTunes lookup by id (keyless, CORS-open) for the OFFICIAL app name +
- *      artwork — fixes the 「名字很乱」news-headline problem at the source.
- *      Lookup miss (delisted app / rate limit) falls back to the 《…》 name or
+ *   4. fetch the canonical apps.apple.com store page and take og:title +
+ *      largest square mzstatic icon (official name/artwork — fixes the
+ *      「名字很乱」news-headline problem at the source; 2026-11-30: iTunes
+ *      lookup REMOVED, blocked from both CF egress and the user network).
+ *      Page miss (delisted 404 / unreachable) falls back to the 《…》 name or
  *      headline, keeping the item usable; the ios:id key never depends on it.
  * Price: only US$ 原價 amounts are parsed; NT$ is deliberately NOT used so the
  * wallet total never mixes currencies — those items simply show "Free".
@@ -696,24 +698,42 @@ async function fetchMrMadFreeApps() {
       }
     }
 
-    // Step 4: official name + artwork via iTunes lookup; graceful fallback
+    // Step 4: official name + artwork scraped from the App Store page itself.
+    // 2026-11-30 FIX: itunes.apple.com/lookup proved UNREACHABLE both from
+    // Cloudflare egress and from the user's own network (every prod item
+    // silently fell back to headlines). apps.apple.com pages answer 200 with
+    // og:title + mzstatic icon thumbs, so scrape those directly — user's own
+    // suggestion 「为什么不能直接用apps.apple.com里面拿名字和照片」.
     const apps = [];
     for (const a of byId.values()) {
+      const storeUrl = 'https://apps.apple.com/app/id' + a.appId;
       let title = '';
       let image = '';
       try {
-        const lres = await fetch('https://itunes.apple.com/lookup?id=' + a.appId, {
+        const pres = await fetch(storeUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
           cf: { cacheTtl: 86400, cacheEverything: true },
         });
-        if (lres.ok) {
-          const j = await lres.json();
-          if (j && j.resultCount > 0 && j.results && j.results[0]) {
-            title = j.results[0].trackName || '';
-            image = (j.results[0].artworkUrl100 || '').replace('100x100', '400x400');
+        if (pres.ok) {
+          const phtml = await pres.text();
+          const ogT = phtml.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
+          if (ogT) title = ogT[1].replace(/\s[-–—]\s*App Store.*$/i, '').trim();
+          // App icon = the LARGEST SQUARE mzstatic thumb on the page. Real URL
+          // shapes (verified live 2026-11-30): host isN-ssl, size token glued to
+          // the file stem with varying modifiers (.mill stems, bb/wa/png/webp),
+          // screenshots are NON-square (1200x630wa) — the \1x backreference
+          // equality rejects them by construction. Use the URL as-is (no
+          // rewriting CDN addresses and praying).
+          let best = '';
+          let bestN = 0;
+          const thumbs = phtml.matchAll(/https:\/\/[^\s"'<>]*mzstatic\.com[^\s"'<>]*?(\d{3,4})x\1\w*\.(?:jpg|png|webp)/gi);
+          for (const mt of thumbs) {
+            if (+mt[1] > bestN) { best = mt[0]; bestN = +mt[1]; }
           }
+          image = best;
         }
       } catch (e) {
-        /* delisted app / rate limit → headline fallback below */
+        /* store page unreachable / delisted 404 → headline fallback below */
       }
       if (!title) {
         const book = a.title.match(/《(.*?)》/);
@@ -725,7 +745,7 @@ async function fetchMrMadFreeApps() {
         image: image || 'https://images.unsplash.com/photo-1591337676887-a21bfc42dd5b?w=400&h=200&fit=crop',
         worth: usd ? '$' + usd[1] : 'Free',
         platforms: 'iOS',
-        open_giveaway: 'https://apps.apple.com/app/id' + a.appId,
+        open_giveaway: storeUrl,
         published_date: a.pubDate ? new Date(a.pubDate).toISOString() : new Date().toISOString(),
         source: 'MR.MAD',
       });

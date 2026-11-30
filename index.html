@@ -10015,13 +10015,31 @@
                 if (TDUP_IGNSORT.f === 't') return s * ((a.t || 0) - (b.t || 0));
                 return s * String(a[TDUP_IGNSORT.f] || '').localeCompare(String(b[TDUP_IGNSORT.f] || ''));
             });
+            // 2026.11.30.2 display polish (user: 「不知道什么东西，可能是URL，
+            // 打直display。那个很难看」): the raw storage key is NOT printed —
+            // rows show name + platform + a clickable store domain (or a friendly
+            // source label) with the full key/URL kept in the hover tooltip.
+            const hostOf = u => { const m = /^https?:\/\/([^\/]+)/i.exec(u || ''); return m ? m[1].replace(/^www\./i, '') : ''; };
+            const srcName = k => {
+                const s = String(k || '');
+                if (/^gplay:/i.test(s)) return 'Google Play';
+                if (/^ios:id/i.test(s)) return 'App Store';
+                if (/^steam:/i.test(s)) return 'Steam';
+                if (/^epic:/i.test(s)) return 'Epic';
+                if (/^gog:/i.test(s)) return 'GOG';
+                if (/^gp:/i.test(s)) return 'GamerPower offer';
+                if (/^android_/i.test(s)) return 'legacy Android id';
+                if (/^ios_/i.test(s)) return 'legacy iOS id';
+                return 'stored key';
+            };
             h += '<div class="space-y-1">';
             rows.forEach(r => {
                 const d = r.t ? new Date(r.t).toLocaleDateString() : '-';
-                h += '<div class="flex items-center gap-2 text-[10px] text-gray-400 bg-gray-500/10 rounded px-2 py-1">';
+                const host = hostOf(r.u);
+                h += '<div class="flex items-center gap-2 text-[10px] text-gray-400 bg-gray-500/10 rounded px-2 py-1" title="' + esc((r.k || '') + (r.u ? '  ·  ' + r.u : '')) + '">';
                 h += '<span class="font-bold text-gray-300 flex-shrink-0">' + (esc(r.ti) || '(untitled)') + '</span>';
                 if (r.p && r.p !== '-') h += '<span class="px-1 py-0.5 bg-blue-500/10 text-blue-400 rounded text-[9px] font-bold flex-shrink-0">' + esc(r.p) + '</span>';
-                h += '<span class="font-mono break-all flex-1 min-w-0" title="' + esc(r.u || r.k) + '">' + esc(r.k) + '</span>';
+                h += '<span class="flex-1 min-w-0 truncate">' + (host ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener" class="text-blue-400 hover:underline">' + esc(host) + '</a>' : '<span class="text-gray-500">' + esc(srcName(r.k)) + '</span>') + '</span>';
                 h += '<span class="text-gray-500 flex-shrink-0">' + d + '</span>';
                 h += '<button onclick="tdupUndoIgnore(this)" data-ignore-key="' + esc(r.k) + '" title="Remove from the ignore list — this app goes back into the same-name groups" class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 rounded transition-colors flex-shrink-0"><i class="ph-bold ph-arrow-u-up-left"></i> UNDO</button>';
                 h += '</div>';
@@ -13667,7 +13685,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.11.30.1';
+        window.BUILD_VERSION = '2026.11.30.2';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

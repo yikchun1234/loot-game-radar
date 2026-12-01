@@ -31,7 +31,7 @@
 ---
 
 ### ✨ Features
-* 🌍 **Universal Tracking:** Automatically scrapes and aggregates free game deals from Steam, Epic Games, Prime Gaming, GOG, Ubisoft, iOS, Android, and Consoles. Powered by **Cloudflare Worker API** with multi-source data: **AppSales** (Android) + **CheapCharts** (iOS) + **NewMobileLife RSS** (iOS free apps) + **Epic Games Store API** + **GamerPower** (PC). Features **URL normalization & ID-based deduplication** (converts full store URLs to short IDs like `gplay:com.example.app`, `ios:id123`, `epic:slug`, `gp:slug`) with persistent publish date tracking across data sources — plus **cross-source duplicate merging**: when the same Epic giveaway appears from both the Epic Store API and GamerPower, the entries are merged into one card automatically (feed, library, and re-claim protection included)!
+* 🌍 **Universal Tracking:** Automatically scrapes and aggregates free game deals from Steam, Epic Games, Prime Gaming, GOG, Ubisoft, iOS, Android, and Consoles. Powered by **Cloudflare Worker API** with multi-source data: **AppSales** (Android) + **CheapCharts** (iOS) + **NewMobileLife RSS** (iOS free apps) + **MR.MAD 瘋先生** (Apple-only iOS giveaways: RSS → article-level App Store ID extraction → official App Store name & artwork scraped from the store page; items without real artwork are hidden, and cross-source duplicates are absorbed by first-wins dedup, with a `?mrmad=false` kill switch server-side) + **Epic Games Store API** + **GamerPower** (PC). Features **URL normalization & ID-based deduplication** (converts full store URLs to short IDs like `gplay:com.example.app`, `ios:id123`, `epic:slug`, `gp:slug`) with persistent publish date tracking across data sources — plus **cross-source duplicate merging**: when the same Epic giveaway appears from both the Epic Store API and GamerPower, the entries are merged into one card automatically (feed, library, and re-claim protection included)! And when two **same-name** deals turn out to be verifiably **different apps** (different store IDs/URLs), a purple **IGNORE** option hides that name group from the legacy name-view — backed by a synced ignore registry (rides along in your OPFS snapshot, so it follows you across devices) with an undo-capable, collapsible IGNORED summary panel; apps sharing the same package ID can never be "ignored" apart, since they ARE the same app.
 * 💰 **My Loot Library & Wallet:** Keep a permanent record of every game you claim. The app automatically calculates your **Total Lifetime Savings**. Manage your library with precision by removing expired, failed, or paywalled games (featuring custom visual UI states) to keep your financial stats 100% accurate, with full support to reclaim them later! Features **Grid/List View toggle**, **clickable cards** (link directly to store pages), **collapsible dropdowns** on mobile for space-saving, and smart sort options including **Date: Recently Claimed** (default), **Date: Oldest Claimed**, **Date: Newest/Oldest Deal**, **Price**, and **Name A-Z/Z-A**. Delete reasons include expired, failed, paywall, not interested, and duplicate — with **duplicate items** instantly removed without history tracking.
 * 🎯 **Smart Feed Filter & Status Marking:** Filter the main feed by any combination of **six item statuses** — 🟡 Unclaimed, 🟢 Claimed, 🟠 Expired, 🔴 Failed, 🌸 Paywall, ⚪ Not Interested — with live per-status count chips, one-tap **Select All / None** pills, and an **Expiring Soon** toggle. Your filter selection can **persist across restarts** (opt-in "Remember filters" checkbox, default: everything open). Every card carries a ✏️ **mark-status button** that opens the same reason picker as the library: the card stays right on the feed wearing its new status and can always be filtered back. Two safety nets make sure **items can never get lost in your own filter**: claiming something your filter hides pops a glowing, no-timeout **confirm card** ("Keep it?" — Yes keeps, No changes status), and marking a status that's currently filtered off automatically unhides it.
 * 🔎 **Instant Search (Feed + Library):** A dedicated **sticky search row** (frosted-glass seam, never overlaps the header) with a typewriter-animated placeholder cycling through a large random pool. Searches titles across the main feed and your library in real time, with **matched cards highlighted** so results pop visually.
@@ -39,20 +39,19 @@
 * 🌌 **Loot Globe (3D Collection Sky):** One layered constellation for your whole collection: a **glowing golden main core** (a luminous orb with a soft halo — a visual nod to living-neural-network dashboards) at the center wired to three **dimension hubs** — **Platform**, **Store**, **Month** — which branch into value hubs (Epic, Steam, October…) holding your game **stars**. Every star hangs from ALL three of its dimensions at once, so tapping a game lights up its whole relation chain — its month, store and platform hubs, the path up to the main core, plus every fellow star sharing any of those hubs — while the rest of the sky fades back **and the lit links glow champagne gold**. Tap a hub to light its entire branch; tap again to release. No mode switching, no dropdown — one sky has it all. A **time slider** replays your history: new stars **pop in** as you drag toward today and **fold away** when you drag back, **each link growing in and out together with the dots it connects** (no more bare constellation lines hanging around before their stars arrive), and a play button sweeps the growth from your very first claim; the bottom bar sits raised above the screen edge so swiping it never triggers the phone's home/close gesture. The panel shows an interactive mini preview; one tap opens the immersive fullscreen globe. The 3D engine (three.js + 3d-force-graph) is **lazy-loaded from pinned CDN builds** only when you actually open the globe — the feed and dashboard never pay the cost — and browsers without WebGL get a graceful text fallback instead of a broken canvas. (Retired: the Streak Flame panel and Claim Streak card — a leaderboard that scored you for skipping days read as pressure, not celebration; and the group-by dropdown — replaced by the always-visible layered sky.)
 * 🎉 **Loot Wrapped (Seasonal Share Card):** A Spotify-Wrapped-style yearly recap rendered entirely on an HTML canvas (1080×1920, exact 9:16 story ratio) — **games claimed, total saved, favorite store, fastest claim, midnight raids, best haul day, biggest haul, and a 12-month activity strip** — with **Download PNG** and **Share** (native Web Share API on mobile, download fallback). Pick any year, or the **Lifetime** option (appears once your claims span ≥2 calendar years) which aggregates every month across all years and shows your first-claim date — and when your claims cover just a single year, the picker disappears entirely in favor of one long **Generate My Card** button. Every card carries a **built-in QR code** pointing to the live app, so anyone who receives your card can scan and start tracking too. True to its name, Wrapped is **season-limited**: the panel only appears from **Dec 20 to Jan 15**, with a live **"Share before close" countdown** rendered as a true airport split-flap board — each digit is sliced at a seam and its top half physically falls (revealing the new number underneath) as the deadline (Jan 15, 23:59:59) approaches — rarity is the feature. (Developers can preview it year-round via Hidden Developer Mode.)
 * ⚙️ **Settings Panel:** Unified settings hub with **QR Code sharing** (scan to share app with friends), **Language selector**, **Theme toggle** (Light/Dark), **Device Sync** controls, and **platform enable toggles** — switch off any store platform you don't care about and its tab plus its cards in the All-view feed disappear instantly (tabs that are disabled while active fall back to All; disabled-but-still-visible rules keep you from ever staring at an empty feed). Features native Web Share API support on mobile for one-tap sharing.
-* 🗜️ **Extreme Storage Optimization:** Utilizes **LZ-String UTF-16 Compression** directly on local storage, shrinking save data by up to 90%. This bypasses standard 5MB browser limits, allowing users to effortlessly store over **100,000+ items** locally. Features seamless background "Auto-Healing" to upgrade legacy V1 saves without data loss.
-* 🛟 **OPFS Snapshot Mirror (Dual-Write Durability):** Every save is recorded in **BOTH** localStorage and an **lz-string-compressed OPFS snapshot file** (Origin Private File System — the browser's private, quota-generous storage). The layer is built for zero data loss:
-  * **Read-back verification** — every snapshot write is decompressed and compared key-by-key, string-for-string; only a verified write counts as "in sync".
-  * **OPFS-first boot** — on every launch the snapshot is read *before the app initializes* and treated as the authoritative copy: if localStorage was wiped or rolled back, data is **automatically restored from OPFS**. localStorage only takes over when the snapshot has a problem (unsupported browser, missing/corrupt file, or stale mirror), and the catch-up write re-mirrors immediately.
+* 🗜️ **OPFS-Primary Storage (plain JSON + native gzip):** Your data lives in the **Origin Private File System** — the browser's private, quota-generous storage — as **plain JSON** inside a snapshot file wrapped in a **native gzip envelope (`1f8b`)** for on-disk efficiency, with rotation generations (`snapshot.bin` → `snapshot_v2_prev.bin`) plus a **frozen v1 rescue ladder** (older LZ-era files kept read-only forever) so any corruption or rollback still restores everything. **LZ-String compression is retired from the storage path** — it survives only as read-compatibility for legacy saves and old builds (old devices still work; a new build re-normalizes any legacy file on next boot). Export/import over the wire stays compressed: the Cloud Sync PIN payload uses a self-describing **`GZ1:` native-gzip envelope with a legacy-LZ fallback**. A Storage Analyzer in Dev Mode shows real disk usage (`data · disk / quota`), compression savings, and backup generations.
+  * **Read-back verification** — every snapshot write is unpacked and compared key-by-key, string-for-string; only a verified write counts as "in sync".
+  * **OPFS-first boot** — on every launch the snapshot is read *before the app initializes* and treated as the authoritative copy: if localStorage was wiped or rolled back, data is **automatically restored from OPFS**. localStorage only takes over on devices without OPFS support or while the snapshot is recovering (the catch-up write re-mirrors and self-heals).
   * **Triple write triggers** — debounced save hook, a 10-second fingerprint timer (djb2 content hash) that catches even direct storage edits, and a pagehide/visibility flush.
   * **Quota safety** — if localStorage is full, values survive in an in-memory override map and still make it into the snapshot.
-  * **Transparent to the user** — Dev Mode shows a **STORAGE ENGINE** panel with a **DATA SOURCE** readout ("boot read: OPFS ✔ read first — …"), sync badge, snapshot size/seq/timestamps and a manual Re-sync button. Export/Import JSON format is unchanged.
+  * **Transparent to the user** — Dev Mode shows a **STORAGE ENGINE** panel with a **DATA SOURCE** readout ("boot read: OPFS ✔ read first — …"), sync badge, snapshot size/seq/timestamps and a manual Re-sync button.
 * ☁️ **Cloud Sync (PIN Transfer):** Securely migrate your claimed games library, deleted item history, and total savings to another device in seconds using a 15-minute 5-digit PIN (Powered by Cloudflare Workers & highly-compressed payloads).
 * 📱 **Native App Experience & Fluid UI:** Fully installable as a PWA on iOS and Android. Features mobile-native interactions like **Pull-to-Refresh**, context-aware **Scroll-to-Top**, and desktop-optimized **Mouse Drag-to-Scroll** navigation. Wrapped in a slick glassmorphism UI with flawless Z-index sliding animations. **Every dropdown is custom-themed** — warm amber glass in light mode, neon glass in dark mode, with checkmarks, slide-in animation and keyboard navigation, replacing the browser-default pickers entirely. **Collapsible dropdown filters** on mobile save screen space while maintaining easy access. A built-in **new-version notifier** checks `version.txt` in the background and shows a tap-to-update toast, so installed PWA users always pick up fresh deploys.
 * 🌐 **International Support (10 Languages):** Fully localized in English, 简体中文, 繁體中文, Español, Français, Deutsch, Русский, 日本語, 한국어, and Português (Including dynamic translations for all charts, analytics, and delete reasons).
 * 🛡️ **Advanced Security:** Built-in Domain Lockdown and Anti-Debugger/Inspect Element blockers to prevent unauthorized scraping or cloning of the app.
 * 🌓 **Dynamic Theming:** Seamless Light and Dark mode toggling.
 * ⚡ **Lightning Fast Performance:** Highly optimized DOM rendering uses Document Fragments, **Pre-rendered Modals** (zero layout recalculation on open), **CSS Grid-based animations** with cubic-bezier easing, and decoupled CSS transitions to instantly load, filter, and render hundreds of games with zero layout thrashing or lag. **Loading spinners** during library setup provide smooth feedback.
-* 🛠️ **Hidden Developer Mode:** Tap the header title, the wallet pill, or the "Loot Analytics" title 5 times to reveal 5 tabs of debugging tools with **collapsible sections** (chevron toggle, smooth CSS Grid animation): **Data Debugging** (Storage Analyzer with a **STORAGE ENGINE panel** — sync badge, **DATA SOURCE** boot readout showing whether your data came from OPFS or localStorage, snapshot size/seq/timestamps, Re-sync button — plus per-key descriptions, compression stats and a **~5 MB quota progress bar**; Data Health Report; Duplicates Detector with CONVERT/MERGE orphan handling; Current Feed Order + Deleted History diagnostics), **Performance** (Render Metrics, Network Log), **Testing** (Data Simulator, Manual Refresh), **Data Management** (Comprehensive Export/Import, Clear Selective Data with clear labels), and **Error Tracking** (Error Log with stack traces). Every data table is **click-to-sortable** on any column, and the **All Tracked Apps** table shows status, normalized ID, deal date, **track date**, and **claimed date** for every entry ever seen. Perfect for troubleshooting and monitoring data flow.
+* 🛠️ **Hidden Developer Mode:** Tap the header title, the wallet pill, or the "Loot Analytics" title 5 times to reveal 5 tabs of debugging tools with **collapsible sections** (chevron toggle, smooth CSS Grid animation): **Data Debugging** (Storage Analyzer with a **STORAGE ENGINE panel** — sync badge, **DATA SOURCE** boot readout showing whether your data came from OPFS or localStorage, snapshot size/seq/timestamps, a **compressed-recap row** (raw data → gzip savings) and per-key descriptions, plus a **real disk-level quota bar** from `navigator.storage.estimate()` (the old ~5 MB localStorage ceiling era is over); Data Health Report; Duplicates Detector with CONVERT/MERGE orphan handling; Current Feed Order + Deleted History diagnostics), **Performance** (Render Metrics, Network Log), **Testing** (Data Simulator, Manual Refresh), **Data Management** (Comprehensive Export/Import, Clear Selective Data with clear labels), and **Error Tracking** (Error Log with stack traces). Every data table is **click-to-sortable** on any column, and the **All Tracked Apps** table shows status, normalized ID, deal date, **track date**, and **claimed date** for every entry ever seen. Perfect for troubleshooting and monitoring data flow.
 
 ---
 
@@ -95,7 +94,7 @@ If you want to fork and host your own version of LootRadar, follow these steps:
 
 #### 1. Deploy the Loot API Worker
 
-The frontend requires a Cloudflare Worker to aggregate game data from multiple sources (Epic Games Store API, AppSales, CheapCharts, NewMobileLife, GamerPower).
+The frontend requires a Cloudflare Worker to aggregate game data from multiple sources (Epic Games Store API, AppSales, CheapCharts, NewMobileLife, MR.MAD, GamerPower). The Worker exposes `/api/all-games` (all sources, with per-source switches like `?mrmad=false` / `?gamerpower=false`) plus per-source debug routes such as `/api/mrmad` and `/api/reddit-deals`.
 
 ```bash
 # Clone your fork
@@ -202,36 +201,38 @@ flowchart LR
         E["🎯 Epic Store API"]
         G["🎮 GamerPower"]
         N["📰 NewMobileLife"]
+        M["🃏 MR.MAD<br/>(Apple-only, canonical ios:id)"]
     end
 
     subgraph Frontend["🖥️ Frontend (index.html)"]
         direction TB
         D["🔄 ID Dedup + Cross-Source Merge"]
         S["📊 Sort: Date → Price"]
-        L["🗜️ LZ-String Compress"]
-        D --> S --> L
+        D --> S
     end
 
-    subgraph Storage["💾 localStorage (LZ-String compressed)"]
+    subgraph OPFS["💾 OPFS PRIMARY (plain JSON, gzip v2 envelope)"]
+        direction TB
+        SN["lootradar_snapshot.bin<br/>(read-back verified)"]
+        GEN["rotated v2_prev + frozen v1<br/>rescue ladder"]
+        SN --- GEN
+    end
+
+    subgraph LS["🗄️ localStorage (fallback / legacy, LZ-era read-compat)"]
         direction TB
         CG["✅ claimed_games"]
         PD["📅 publish_dates"]
         DH["🗑️ deleted_history"]
     end
 
-    subgraph OPFS["📦 OPFS snapshot mirror"]
-        direction TB
-        SN["lootradar_snapshot.bin<br/>(compressed, read-back verified)"]
-    end
-
     Worker -->|"JSON data"| Frontend
-    Frontend -->|"save (sync)"| Storage
-    Storage -->|"dual-write: debounced hook + 10s fingerprint timer + pagehide flush"| OPFS
-    OPFS -.->|"boot: read first, restore if localStorage lost/stale"| Storage
+    Frontend -->|"save: debounced hook + 10s fingerprint timer + pagehide flush"| OPFS
+    OPFS -.->|"boot: read first, authoritative; restore if localStorage lost/stale"| LS
+    OPFS -.->|"Cloud Sync PIN: GZ1 native gzip (legacy LZ fallback)"| Worker
 
     style Worker fill:#f38020,color:#fff,stroke:#333
     style Frontend fill:#38bdf8,color:#fff,stroke:#333
-    style Storage fill:#22c55e,color:#fff,stroke:#333
+    style LS fill:#22c55e,color:#fff,stroke:#333
     style OPFS fill:#8b5cf6,color:#fff,stroke:#333
 ```
 
@@ -239,7 +240,7 @@ flowchart LR
 
 ### ⚖️ Disclaimer
 
-Games are fetched via third-party APIs and community web scraping (Epic Games Store API, AppSales.net, CheapCharts, NewMobileLife, GamerPower). Offers are time-limited. Always verify that the final price on the store page is "Free" or "0.00" before confirming any purchase. LootRadar is an independent tracker and is not affiliated with Steam, Epic Games, Apple, Google, or other listed platforms.
+Games are fetched via third-party APIs and community web scraping (Epic Games Store API, AppSales.net, CheapCharts, NewMobileLife, MR.MAD / mrmad.com.tw, GamerPower). Offers are time-limited. Always verify that the final price on the store page is "Free" or "0.00" before confirming any purchase. LootRadar is an independent tracker and is not affiliated with Steam, Epic Games, Apple, Google, or other listed platforms.
 
 ---
 

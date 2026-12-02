@@ -4846,7 +4846,10 @@
             Array.from(batchState.ids).forEach(id => {
                 if (!visible.has(id)) { batchState.ids.delete(id); changed = true; }
             });
-            if (changed && batchState.ids.size === 0) closeBatchMenu();
+            if (changed && batchState.ids.size === 0) {
+                exitBatchSelection(true); // 0 selected = no selection mode to show
+                return;
+            }
             updateBatchUI();
         }
 
@@ -4894,8 +4897,11 @@
             closeBatchMenu();
         };
         window.batchClearSelection = function () {
-            batchState.ids.clear();
-            updateBatchUI();
+            if (batchState.ids.size > 0) {
+                batchState.ids.clear();
+                exitBatchSelection(true); // 0 selected exits, same as deselecting the last card
+                return;
+            }
             closeBatchMenu();
         };
         window.batchExitSelection = function () { exitBatchSelection(false); };
@@ -4940,8 +4946,12 @@
                 }
                 const id = card.getAttribute('data-lr-id');
                 if (!id) return;
-                if (batchState.ids.has(id)) batchState.ids.delete(id);
-                else batchState.ids.add(id);
+                if (batchState.ids.has(id)) {
+                    batchState.ids.delete(id);
+                    // Last card unticked → 0 selected. Exit instead of leaving
+                    // a dead selection bar with nothing to act on.
+                    if (batchState.ids.size === 0) { exitBatchSelection(true); return; }
+                } else batchState.ids.add(id);
                 updateBatchUI();
                 return;
             }
@@ -14228,7 +14238,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.02.2';
+        window.BUILD_VERSION = '2026.12.02.3';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

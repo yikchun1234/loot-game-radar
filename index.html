@@ -225,7 +225,7 @@
            opening Analytics. Subtle 8s warm gradient breathing (30%→70% only) on
            the live DOM panel — exported PNG stays static (files can't animate). */
         @keyframes lrWrappedGlow { 0% { background-position: 30% 50%; } 50% { background-position: 70% 50%; } 100% { background-position: 30% 50%; } }
-        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(251,191,36,0.88), rgba(249,115,22,0.82), rgba(244,63,94,0.78), rgba(251,191,36,0.88)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
+        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(253,246,227,0.96), rgba(251,229,196,0.94), rgba(250,226,222,0.94), rgba(253,246,227,0.96)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner, .dark .lr-wrapped-banner { animation: none; } }
 
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
@@ -234,12 +234,12 @@
            ONLY the top half falls (fold-t, hinged at the seam, ease-in like
            gravity), revealing the new top, and a heartbeat later the new
            bottom lands (fold-b) — like an airport departure board. */
-        .wcd-row { display: flex; align-items: flex-start; gap: 7px; }
-        .wcd-unit { perspective: 320px; display: flex; flex-direction: column; align-items: center; gap: 3.5px; }
+        .wcd-row { display: flex; align-items: flex-start; gap: 6px; }
+        .wcd-unit { perspective: 320px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .wcd-card {
-            position: relative; min-width: 43px; border-radius: 8px;
-            background: #221f1c;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            position: relative; min-width: 39px; border-radius: 7px;
+            background: #f5e7c8;
+            box-shadow: 0 2px 6px rgba(90, 60, 20, 0.18);
             transform-style: preserve-3d;
         }
         /* 2026.10.14.6 true split-flap: the digit is sliced at the seam. face-* are
@@ -249,29 +249,29 @@
            two halves). The invisible .wcd-spacer keeps the card sized. */
         .wcd-face, .wcd-fold {
             position: absolute; left: 0; right: 0; height: 50%; overflow: hidden;
-            background: linear-gradient(180deg, #3f3a36 0%, #2b2724 49.5%, #221f1c 50.5%, #171412 100%);
+            background: linear-gradient(180deg, #fbf3df 0%, #f1e2c4 49.5%, #ead8b6 50.5%, #e3cfa8 100%);
             background-size: 100% 200%;
         }
-        .wcd-face-t, .wcd-fold-t { top: 0; background-position: 0 0; border-radius: 8px 8px 0 0; }
-        .wcd-face-b, .wcd-fold-b { top: 50%; background-position: 0 -100%; border-radius: 0 0 8px 8px; }
+        .wcd-face-t, .wcd-fold-t { top: 0; background-position: 0 0; border-radius: 7px 7px 0 0; }
+        .wcd-face-b, .wcd-fold-b { top: 50%; background-position: 0 -100%; border-radius: 0 0 7px 7px; }
         .wcd-fold { z-index: 3; backface-visibility: hidden; }
         .wcd-fold-t { transform-origin: bottom center; }
         .wcd-fold-b { transform-origin: top center; transform: rotateX(90deg); } /* at rest: edge-on, invisible */
         .wcd-card::after { /* the flap seam */
             content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; z-index: 5;
-            background: rgba(0, 0, 0, 0.55); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+            background: rgba(90, 60, 20, 0.35); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
             pointer-events: none;
         }
         .wcd-num {
-            display: block; padding: 5px 7px; text-align: center; font-size: 20px; line-height: 1.05; font-weight: 900;
-            font-variant-numeric: tabular-nums; color: #fff7ed; letter-spacing: 0.5px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            display: block; padding: 4px 6px; text-align: center; font-size: 18px; line-height: 1.05; font-weight: 900;
+            font-variant-numeric: tabular-nums; color: #4a2c15; letter-spacing: 0.5px;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
         }
         .wcd-spacer { visibility: hidden; }
         .wcd-face .wcd-num, .wcd-fold .wcd-num { position: absolute; top: 0; left: 0; right: 0; }
         .wcd-face-b .wcd-num, .wcd-fold-b .wcd-num { top: -100%; } /* shift digit up so the window shows its bottom half */
-        .wcd-label { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #fff7ed; text-shadow: 0 1px 3px rgba(69,26,3,0.85); }
-        .dark .wcd-label { color: #fff7ed; }
+        .wcd-label { font-size: 9px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #4a2c15; }
+        .dark .wcd-label { color: #4a2c15; }
         @keyframes wcdFoldTop { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
         @keyframes wcdFoldBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
         @media (prefers-reduced-motion: reduce) {
@@ -3633,18 +3633,18 @@
                 ? `<select id="wrapped-year-select" class="px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-card text-gray-800 dark:text-white text-sm font-bold outline-none cursor-pointer" style="min-width:88px;">${wrappedYearOptions}</select>`
                 : '';
             slot.innerHTML = `
-                <div class="lr-wrapped-banner glass-panel p-[18px] sm:p-[22px] rounded-[22px] shadow-sm border border-gray-200 dark:border-gray-800 relative overflow-hidden">
-                    <div class="absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl pointer-events-none" style="background:rgba(245,158,11,0.25);"></div>
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 relative z-10">
+                <div class="lr-wrapped-banner glass-panel p-[18px] sm:p-[22px] rounded-[20px] shadow-sm border border-gray-200 dark:border-gray-800 relative overflow-hidden">
+                    <div class="absolute -top-8 -right-8 w-20 h-20 rounded-full blur-2xl pointer-events-none" style="background:rgba(180,83,9,0.12);"></div>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 relative z-10">
                         <div class="flex-1">
-                            <h3 class="text-[22px] sm:text-[27px] font-black tracking-tight mb-1.5 inline-block rounded-lg px-1" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedTitle || 'Loot Wrapped'}</h3>
-                            <p class="text-[13px] sm:text-[14px] font-bold text-[#fff7ed]" style="text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedDesc || 'Your year in free games — as a shareable card'}</p>
-                            <div class="mt-2">
+                            <h3 class="text-[20px] sm:text-[24px] font-black tracking-tight mb-1 inline-block rounded-lg px-1" style="color:#4a2c15;">${t.wrappedTitle || 'Loot Wrapped'}</h3>
+                            <p class="text-[12px] sm:text-[13px] font-bold text-[#4a2c15]">${t.wrappedDesc || 'Your year in free games — as a shareable card'}</p>
+                            <div class="mt-1.5">
                                 <div class="flex items-center gap-1.5">
-                                    <i class="ph-fill ph-hourglass-medium text-[13px]" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);"></i>
-                                    <span class="text-[11px] sm:text-[13px] font-black tracking-wide" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedCdLabel || 'Share before close'}</span>
+                                    <i class="ph-fill ph-hourglass-medium text-[12px]" style="color:#4a2c15;"></i>
+                                    <span class="text-[10px] sm:text-[12px] font-black tracking-wide" style="color:#4a2c15;">${t.wrappedCdLabel || 'Share before close'}</span>
                                 </div>
-                                <div id="wrapped-countdown" class="wcd-row mt-1">
+                                <div id="wrapped-countdown" class="wcd-row mt-0.5">
                                     <div class="wcd-unit"><div class="wcd-card" id="wcd-days"><span class="wcd-num wcd-spacer">--</span><span class="wcd-face wcd-face-t"><span class="wcd-num">--</span></span><span class="wcd-face wcd-face-b"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-t"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-b"><span class="wcd-num">--</span></span></div><span class="wcd-label">${t.wrappedCdD || 'Days'}</span></div>
                                     <div class="wcd-unit"><div class="wcd-card" id="wcd-hours"><span class="wcd-num wcd-spacer">--</span><span class="wcd-face wcd-face-t"><span class="wcd-num">--</span></span><span class="wcd-face wcd-face-b"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-t"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-b"><span class="wcd-num">--</span></span></div><span class="wcd-label">${t.wrappedCdH || 'Hrs'}</span></div>
                                     <div class="wcd-unit"><div class="wcd-card" id="wcd-mins"><span class="wcd-num wcd-spacer">--</span><span class="wcd-face wcd-face-t"><span class="wcd-num">--</span></span><span class="wcd-face wcd-face-b"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-t"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-b"><span class="wcd-num">--</span></span></div><span class="wcd-label">${t.wrappedCdM || 'Min'}</span></div>
@@ -3654,7 +3654,7 @@
                         </div>
                         <div class="flex items-center gap-2 ${wrappedNeedsSelect ? 'w-full sm:w-auto' : 'w-full sm:flex-1'}">
                             ${wrappedSelectHtml}
-                            <button onclick="openWrappedModal()" class="${wrappedNeedsSelect ? 'flex-1 sm:flex-none' : 'w-full'} px-[18px] py-[9px] rounded-xl text-white text-[15px] font-black transition active:scale-95 shadow-md flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#f59e0b,#e11d48);">
+                            <button onclick="openWrappedModal()" class="${wrappedNeedsSelect ? 'flex-1 sm:flex-none' : 'w-full'} px-4 py-2 rounded-xl text-[#fff7ed] text-[14px] font-black transition active:scale-95 shadow-md flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#b45309,#9f1239);">
                                 <i class="ph-fill ph-sparkle"></i> ${t.wrappedBtn || 'Generate My Card'}
                             </button>
                         </div>
@@ -14288,7 +14288,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.07.4';
+        window.BUILD_VERSION = '2026.12.07.5';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

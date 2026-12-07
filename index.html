@@ -222,11 +222,11 @@
         #batch-select-menu, #batch-action-bar { -webkit-touch-callout: none; user-select: none; }
 
         /* 2026.12.07.1: Loot Wrapped sits in MAIN so it is shareable without
-           opening Analytics. Slow warm gradient drift only on the live DOM
+           opening Analytics. Visible 6s warm gradient drift only on the live DOM
            panel — exported PNG stays static (files can't animate). */
         @keyframes lrWrappedGlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-        .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(245,158,11,0.30), rgba(249,115,22,0.24), rgba(190,18,60,0.28), rgba(245,158,11,0.30)); background-size: 300% 300%; animation: lrWrappedGlow 10s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner { animation: none; } }
+        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(251,191,36,0.88), rgba(249,115,22,0.82), rgba(244,63,94,0.78), rgba(251,191,36,0.88)); background-size: 300% 300%; animation: lrWrappedGlow 6s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner, .dark .lr-wrapped-banner { animation: none; } }
 
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
            half-flap since 2026.10.14.6) ── Four warm-dark cells (days/hours/
@@ -234,10 +234,10 @@
            ONLY the top half falls (fold-t, hinged at the seam, ease-in like
            gravity), revealing the new top, and a heartbeat later the new
            bottom lands (fold-b) — like an airport departure board. */
-        .wcd-row { display: flex; align-items: flex-start; gap: 6px; }
-        .wcd-unit { perspective: 320px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .wcd-row { display: flex; align-items: flex-start; gap: 8px; }
+        .wcd-unit { perspective: 320px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .wcd-card {
-            position: relative; min-width: 40px; border-radius: 8px;
+            position: relative; min-width: 48px; border-radius: 8px;
             background: #221f1c;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
             transform-style: preserve-3d;
@@ -263,15 +263,15 @@
             pointer-events: none;
         }
         .wcd-num {
-            display: block; padding: 5px 7px; text-align: center; font-size: 17px; line-height: 1.05; font-weight: 900;
+            display: block; padding: 6px 8px; text-align: center; font-size: 22px; line-height: 1.05; font-weight: 900;
             font-variant-numeric: tabular-nums; color: #fbbf24; letter-spacing: 0.5px;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
         }
         .wcd-spacer { visibility: hidden; }
         .wcd-face .wcd-num, .wcd-fold .wcd-num { position: absolute; top: 0; left: 0; right: 0; }
         .wcd-face-b .wcd-num, .wcd-fold-b .wcd-num { top: -100%; } /* shift digit up so the window shows its bottom half */
-        .wcd-label { font-size: 7.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #be123c; }
-        .dark .wcd-label { color: #fb7185; }
+        .wcd-label { font-size: 11px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #7f1d1d; }
+        .dark .wcd-label { color: #881337; }
         @keyframes wcdFoldTop { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
         @keyframes wcdFoldBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
         @media (prefers-reduced-motion: reduce) {
@@ -3375,21 +3375,21 @@
         }
 
         // ─── WRAPPED SEASON (2026.10.14.2) ───
-        // The panel + card are only available Dec 20 → Jan 15 (local time),
-        // Spotify-Wrapped style: scarcity makes people actually share it.
+        // The panel + card are only available Dec 7 → Jan 9 (local time),
+        // Spotify-Wrapped style with early access from Dec 7 per user ruling.
         // Dev Mode (5-tap) bypasses the gate so the owner can preview.
         window.isWrappedSeasonOpen = function (now) {
             const d = now || new Date();
             const m = d.getMonth(), day = d.getDate();
-            return (m === 11 && day >= 20) || (m === 0 && day <= 15);
+            return (m === 11 && day >= 7) || (m === 0 && day <= 9);
         };
-        // Close deadline = the NEXT Jan 15 23:59:59 local. (A bare "this year's
-        // Jan 15" reads as already-past for every month after January — the
+        // Close deadline = the NEXT Jan 9 23:59:59 local. (A bare "this year's
+        // Jan 9" reads as already-past for every month after January — the
         // Dev Mode preview in October would show 0d 00:00:00.)
         function wrappedCloseTarget(now) {
-            const target = new Date(now.getFullYear(), 0, 15, 23, 59, 59);
+            const target = new Date(now.getFullYear(), 0, 9, 23, 59, 59);
             return target.getTime() < now.getTime()
-                ? new Date(now.getFullYear() + 1, 0, 15, 23, 59, 59)
+                ? new Date(now.getFullYear() + 1, 0, 9, 23, 59, 59)
                 : target;
         }
 
@@ -3637,12 +3637,12 @@
                     <div class="absolute -top-8 -right-8 w-28 h-28 rounded-full blur-2xl pointer-events-none" style="background:rgba(245,158,11,0.25);"></div>
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 relative z-10">
                         <div class="flex-1">
-                            <h3 class="text-xs font-bold uppercase tracking-widest mb-1" style="color:#d97706;">${t.wrappedTitle || 'Loot Wrapped'}</h3>
-                            <p class="text-[10px] text-gray-500 dark:text-gray-400">${t.wrappedDesc || 'Your year in free games — as a shareable card'}</p>
-                            <div class="mt-2">
-                                <div class="flex items-center gap-1.5">
-                                    <i class="ph-fill ph-hourglass-medium text-[11px]" style="color:#be123c;"></i>
-                                    <span class="text-[9px] font-bold uppercase tracking-widest" style="color:#be123c;">${t.wrappedCdLabel || 'Share before close'}</span>
+                            <h3 class="text-2xl sm:text-3xl font-black tracking-tight mb-2 inline-block rounded-lg px-1" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedTitle || 'Loot Wrapped'}</h3>
+                            <p class="text-sm sm:text-base font-bold text-black">${t.wrappedDesc || 'Your year in free games — as a shareable card'}</p>
+                            <div class="mt-2.5">
+                                <div class="flex items-center gap-2">
+                                    <i class="ph-fill ph-hourglass-medium text-sm" style="color:#881337;"></i>
+                                    <span class="text-xs sm:text-sm font-black tracking-wide" style="color:#881337;">${t.wrappedCdLabel || 'Share before close'}</span>
                                 </div>
                                 <div id="wrapped-countdown" class="wcd-row mt-1.5">
                                     <div class="wcd-unit"><div class="wcd-card" id="wcd-days"><span class="wcd-num wcd-spacer">--</span><span class="wcd-face wcd-face-t"><span class="wcd-num">--</span></span><span class="wcd-face wcd-face-b"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-t"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-b"><span class="wcd-num">--</span></span></div><span class="wcd-label">${t.wrappedCdD || 'Days'}</span></div>
@@ -3654,7 +3654,7 @@
                         </div>
                         <div class="flex items-center gap-2 ${wrappedNeedsSelect ? 'w-full sm:w-auto' : 'w-full sm:flex-1'}">
                             ${wrappedSelectHtml}
-                            <button onclick="openWrappedModal()" class="${wrappedNeedsSelect ? 'flex-1 sm:flex-none' : 'w-full'} px-5 py-2.5 rounded-xl text-white text-sm font-bold transition active:scale-95 shadow-md flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#f59e0b,#e11d48);">
+                            <button onclick="openWrappedModal()" class="${wrappedNeedsSelect ? 'flex-1 sm:flex-none' : 'w-full'} px-5 py-2.5 rounded-xl text-white text-base font-black transition active:scale-95 shadow-md flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#f59e0b,#e11d48);">
                                 <i class="ph-fill ph-sparkle"></i> ${t.wrappedBtn || 'Generate My Card'}
                             </button>
                         </div>
@@ -3673,7 +3673,7 @@
             // year and let the existing wrappedEmpty copy show.
             const fallbackYears = window._wrappedYears || [];
             if (!sel && fallbackYears.length > 1) return;   // multi-year without select = stale DOM, bail
-            // 2026.10.14.2: season gate — Dec 20 → Jan 15 only; Dev Mode bypasses
+            // 2026.12.07.2: season gate — Dec 7 → Jan 9 only; Dev Mode bypasses
             if (!window.isWrappedSeasonOpen() && !devModeActive) return;
             // 2026.10.14.1: sel.value can be 'lifetime' (all-time card)
             const isLifetime = sel ? sel.value === 'lifetime' : false;
@@ -14288,7 +14288,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.07.1';
+        window.BUILD_VERSION = '2026.12.07.2';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

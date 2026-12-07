@@ -225,7 +225,7 @@
            opening Analytics. Subtle 8s warm gradient breathing (30%→70% only) on
            the live DOM panel — exported PNG stays static (files can't animate). */
         @keyframes lrWrappedGlow { 0% { background-position: 30% 50%; } 50% { background-position: 70% 50%; } 100% { background-position: 30% 50%; } }
-        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(244,228,199,0.96), rgba(240,213,175,0.95), rgba(238,206,199,0.95), rgba(244,228,199,0.96)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
+        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(234,212,172,0.96), rgba(224,192,148,0.95), rgba(222,184,174,0.95), rgba(234,212,172,0.96)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner, .dark .lr-wrapped-banner { animation: none; } }
 
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
@@ -3741,11 +3741,12 @@
                 ss: String(Math.floor(ms / 1000) % 60).padStart(2, '0')
             };
         }
-        // 2026.10.14.6: TRUE split-flap — only the digit's TOP half rotates.
-        // fold-t carries the OLD top and falls around its bottom edge (the seam,
-        // ease-in = gravity), exposing face-t's NEW top; half a beat later fold-b
-        // (NEW bottom) lands on top of face-b (still showing the OLD bottom), and
-        // face-b swaps to the new digit only once the landing flap covers it.
+        // 2026.12.07.7: TRUE split-flap, and the two halves NEVER disagree.
+        // Both hinged flaps carry the OLD digit; both static faces already carry
+        // the NEW one. fold-t falls around the seam while fold-b rises around
+        // the same seam — both halves change together over 160ms. At settle all
+        // four nodes switch to the new digit, so no resting frame can ever show
+        // a big number on top and a small one below.
         // At rest fold-b stands edge-on (CSS rotateX(90deg)) so it is invisible.
         // Busy-guard snaps to the settled state if a tick lands mid-flip; reduced
         // motion never animates.
@@ -3764,19 +3765,18 @@
             }
             card.dataset.wcdBusy = '1';
             const prev = card.dataset.wcdVal;
-            ft.querySelector('.wcd-num').textContent = prev === undefined ? val : prev; // falling flap keeps the OLD top…
-            st.textContent = val;                                                        // …new top waits underneath
-            fb.querySelector('.wcd-num').textContent = val;                              // landing flap carries the NEW bottom
-            sp.textContent = val;                                                        // invisible layout twin keeps sizing
+            const old = prev === undefined ? val : prev;
+            ft.querySelector('.wcd-num').textContent = old; // falling top flap: OLD
+            fb.querySelector('.wcd-num').textContent = old; // rising bottom flap: OLD
+            st.textContent = val;                           // static top face: NEW
+            sb.textContent = val;                           // static bottom face: NEW
+            sp.textContent = val;                           // invisible layout twin keeps sizing
             card.dataset.wcdVal = val;
             ft.style.animation = 'wcdFoldTop .16s ease-in forwards';
-            fb.style.animation = 'wcdFoldBottom .16s ease-out .16s both';
+            fb.style.animation = 'wcdFoldBottom .16s ease-out reverse forwards';
             setTimeout(() => {
-                sb.textContent = val;                  // static bottom takes over while flap-b covers it…
-                ft.style.animation = '';               // …and fold-t pops back flat, already showing the new top
-                fb.style.animation = '';               // fold-b returns to its edge-on rest position
-                delete card.dataset.wcdBusy;
-            }, 340);
+                wcdSettled(card, val); // flaps pop back flat, already showing the new digit
+            }, 160);
         }
         function wcdSettled(card, val) {
             card.dataset.wcdVal = val;
@@ -14288,7 +14288,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.07.6';
+        window.BUILD_VERSION = '2026.12.07.7';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

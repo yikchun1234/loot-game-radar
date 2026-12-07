@@ -225,7 +225,7 @@
            opening Analytics. Subtle 8s warm gradient breathing (30%→70% only) on
            the live DOM panel — exported PNG stays static (files can't animate). */
         @keyframes lrWrappedGlow { 0% { background-position: 30% 50%; } 50% { background-position: 70% 50%; } 100% { background-position: 30% 50%; } }
-        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(253,246,227,0.96), rgba(251,229,196,0.94), rgba(250,226,222,0.94), rgba(253,246,227,0.96)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
+        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(244,228,199,0.96), rgba(240,213,175,0.95), rgba(238,206,199,0.95), rgba(244,228,199,0.96)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner, .dark .lr-wrapped-banner { animation: none; } }
 
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
@@ -237,8 +237,8 @@
         .wcd-row { display: flex; align-items: flex-start; gap: 6px; }
         .wcd-unit { perspective: 320px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .wcd-card {
-            position: relative; min-width: 39px; border-radius: 7px;
-            background: #f5e7c8;
+            position: relative; min-width: 39px; height: 28px; border-radius: 7px;
+            background: #f0e0bd;
             box-shadow: 0 2px 6px rgba(90, 60, 20, 0.18);
             transform-style: preserve-3d;
         }
@@ -249,7 +249,7 @@
            two halves). The invisible .wcd-spacer keeps the card sized. */
         .wcd-face, .wcd-fold {
             position: absolute; left: 0; right: 0; height: 50%; overflow: hidden;
-            background: linear-gradient(180deg, #fbf3df 0%, #f1e2c4 49.5%, #ead8b6 50.5%, #e3cfa8 100%);
+            background: linear-gradient(180deg, #f7ecd4 0%, #e9d6b0 49.5%, #e2cba1 50.5%, #d8bf95 100%);
             background-size: 100% 200%;
         }
         .wcd-face-t, .wcd-fold-t { top: 0; background-position: 0 0; border-radius: 7px 7px 0 0; }
@@ -263,7 +263,7 @@
             pointer-events: none;
         }
         .wcd-num {
-            display: block; padding: 4px 6px; text-align: center; font-size: 18px; line-height: 1.05; font-weight: 900;
+            display: block; height: 28px; padding: 0 6px; text-align: center; font-size: 18px; line-height: 28px; font-weight: 900;
             font-variant-numeric: tabular-nums; color: #4a2c15; letter-spacing: 0.5px;
             text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
         }
@@ -14288,7 +14288,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.07.5';
+        window.BUILD_VERSION = '2026.12.07.6';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

@@ -222,10 +222,10 @@
         #batch-select-menu, #batch-action-bar { -webkit-touch-callout: none; user-select: none; }
 
         /* 2026.12.07.1: Loot Wrapped sits in MAIN so it is shareable without
-           opening Analytics. Visible 6s warm gradient drift only on the live DOM
-           panel — exported PNG stays static (files can't animate). */
-        @keyframes lrWrappedGlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(251,191,36,0.88), rgba(249,115,22,0.82), rgba(244,63,94,0.78), rgba(251,191,36,0.88)); background-size: 300% 300%; animation: lrWrappedGlow 6s ease-in-out infinite; }
+           opening Analytics. Subtle 8s warm gradient breathing (30%→70% only) on
+           the live DOM panel — exported PNG stays static (files can't animate). */
+        @keyframes lrWrappedGlow { 0% { background-position: 30% 50%; } 50% { background-position: 70% 50%; } 100% { background-position: 30% 50%; } }
+        .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(251,191,36,0.88), rgba(249,115,22,0.82), rgba(244,63,94,0.78), rgba(251,191,36,0.88)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner, .dark .lr-wrapped-banner { animation: none; } }
 
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
@@ -264,14 +264,14 @@
         }
         .wcd-num {
             display: block; padding: 5px 7px; text-align: center; font-size: 20px; line-height: 1.05; font-weight: 900;
-            font-variant-numeric: tabular-nums; color: #fbbf24; letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums; color: #fff7ed; letter-spacing: 0.5px;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
         }
         .wcd-spacer { visibility: hidden; }
         .wcd-face .wcd-num, .wcd-fold .wcd-num { position: absolute; top: 0; left: 0; right: 0; }
         .wcd-face-b .wcd-num, .wcd-fold-b .wcd-num { top: -100%; } /* shift digit up so the window shows its bottom half */
-        .wcd-label { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #7f1d1d; }
-        .dark .wcd-label { color: #881337; }
+        .wcd-label { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #fff7ed; text-shadow: 0 1px 3px rgba(69,26,3,0.85); }
+        .dark .wcd-label { color: #fff7ed; }
         @keyframes wcdFoldTop { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
         @keyframes wcdFoldBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
         @media (prefers-reduced-motion: reduce) {
@@ -3638,11 +3638,11 @@
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 relative z-10">
                         <div class="flex-1">
                             <h3 class="text-[22px] sm:text-[27px] font-black tracking-tight mb-1.5 inline-block rounded-lg px-1" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedTitle || 'Loot Wrapped'}</h3>
-                            <p class="text-[13px] sm:text-[14px] font-bold text-black">${t.wrappedDesc || 'Your year in free games — as a shareable card'}</p>
+                            <p class="text-[13px] sm:text-[14px] font-bold text-[#fff7ed]" style="text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedDesc || 'Your year in free games — as a shareable card'}</p>
                             <div class="mt-2">
                                 <div class="flex items-center gap-1.5">
-                                    <i class="ph-fill ph-hourglass-medium text-[13px]" style="color:#881337;"></i>
-                                    <span class="text-[11px] sm:text-[13px] font-black tracking-wide" style="color:#881337;">${t.wrappedCdLabel || 'Share before close'}</span>
+                                    <i class="ph-fill ph-hourglass-medium text-[13px]" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);"></i>
+                                    <span class="text-[11px] sm:text-[13px] font-black tracking-wide" style="color:#fff7ed; text-shadow:0 2px 6px rgba(69,26,3,0.75), 0 1px 0 rgba(69,26,3,0.45);">${t.wrappedCdLabel || 'Share before close'}</span>
                                 </div>
                                 <div id="wrapped-countdown" class="wcd-row mt-1">
                                     <div class="wcd-unit"><div class="wcd-card" id="wcd-days"><span class="wcd-num wcd-spacer">--</span><span class="wcd-face wcd-face-t"><span class="wcd-num">--</span></span><span class="wcd-face wcd-face-b"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-t"><span class="wcd-num">--</span></span><span class="wcd-fold wcd-fold-b"><span class="wcd-num">--</span></span></div><span class="wcd-label">${t.wrappedCdD || 'Days'}</span></div>
@@ -14288,7 +14288,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.07.3';
+        window.BUILD_VERSION = '2026.12.07.4';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

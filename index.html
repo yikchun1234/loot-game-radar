@@ -5081,11 +5081,14 @@
             grid.addEventListener('pointerup', cancelBatchPress, { passive: true });
             grid.addEventListener('pointercancel', cancelBatchPress, { passive: true });
             document.addEventListener('click', onBatchClickCapture, true);
-            document.addEventListener('click', function (e) {
+            document.addEventListener('pointerdown', function (e) {
                 const btn = document.getElementById('feed-select-btn');
                 const menu = document.getElementById('batch-select-menu');
                 if (batchState.menuOpen && btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) closeBatchMenu();
-            });
+            }, { passive: true });
+            document.addEventListener('scroll', function () {
+                if (batchState.menuOpen) closeBatchMenu();
+            }, { passive: true, capture: true });
             document.addEventListener('keydown', function (e) {
                 const modal = document.getElementById('delete-confirm-modal');
                 if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) return;
@@ -14292,7 +14295,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.09.1';
+        window.BUILD_VERSION = '2026.12.09.2';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

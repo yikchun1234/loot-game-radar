@@ -274,6 +274,7 @@
         .dark .wcd-label { color: #4a2c15; }
         @keyframes wcdFoldTop { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
         @keyframes wcdFoldBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+        @keyframes lrToastBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @media (prefers-reduced-motion: reduce) {
             .wcd-fold-t, .wcd-fold-b { animation: none !important; }
         }
@@ -4848,7 +4849,7 @@
             const t = i18n[state.lang] || {};
             const toast = document.createElement('div');
             toast.id = 'batch-toast';
-            toast.style.cssText = 'position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,90px);z-index:10000;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:#1f2937;color:#fff;border:1px solid rgba(245,158,11,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.35);font-size:12px;font-weight:700;max-width:min(92vw,420px);transition:transform .35s cubic-bezier(0.175,0.885,0.32,1.275);';
+            toast.style.cssText = 'position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,90px);z-index:10000;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:#1f2937;color:#fff;border:1px solid rgba(245,158,11,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.35);font-size:12px;font-weight:700;max-width:min(92vw,420px);overflow:hidden;transition:transform .35s cubic-bezier(0.175,0.885,0.32,1.275);';
             const span = document.createElement('span');
             span.textContent = message;
             toast.appendChild(span);
@@ -4859,13 +4860,16 @@
                 undo.style.cssText = 'border:none;background:rgba(245,158,11,0.18);color:#fbbf24;font-weight:800;font-size:12px;padding:6px 10px;border-radius:9999px;cursor:pointer;white-space:nowrap;';
                 undo.onclick = function () { window.batchUndo(); };
                 toast.appendChild(undo);
+                const bar = document.createElement('div');
+                bar.style.cssText = 'position:absolute;left:0;bottom:0;width:100%;height:5px;background:linear-gradient(90deg,#f59e0b,#fbbf24);transform:scaleX(0);transform-origin:left center;animation:lrToastBar 5s linear forwards;';
+                toast.appendChild(bar);
             }
             document.body.appendChild(toast);
             requestAnimationFrame(function () { requestAnimationFrame(function () { toast.style.transform = 'translate(-50%,0)'; }); });
             setTimeout(function () {
                 toast.style.transform = 'translate(-50%,90px)';
                 setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 400);
-            }, withUndo ? 9000 : 3200);
+            }, withUndo ? 5000 : 3200);
         }
 
         function openBatchMenu() {
@@ -14288,7 +14292,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.07.7';
+        window.BUILD_VERSION = '2026.12.09.1';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

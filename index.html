@@ -275,6 +275,7 @@
         @keyframes wcdFoldTop { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
         @keyframes wcdFoldBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
         @keyframes lrToastBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes lrFeedWave { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
         @media (prefers-reduced-motion: reduce) {
             .wcd-fold-t, .wcd-fold-b { animation: none !important; }
         }
@@ -4962,6 +4963,25 @@
             updateBatchUI();
         }
 
+        function runFeedWave(cards, staggerMs) {
+            if (!cards.length || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+            cards.forEach(function (card, i) {
+                if (card._lrWaveTimer) clearTimeout(card._lrWaveTimer);
+                card.style.opacity = '1'; // renderGames seeds opacity:0; fadeUp used to override it
+                card.style.transform = ''; // drop the seed translateY(20px) too
+                card.style.animation = 'lrFeedWave .42s ease-in-out ' + (i * staggerMs) + 'ms both';
+            });
+            void cards[0].offsetWidth; // restart the CSS animation on the same nodes
+            cards.forEach(function (card, i) {
+                card.classList.add('lr-wave-card');
+                card._lrWaveTimer = setTimeout(function () {
+                    card.classList.remove('lr-wave-card');
+                    card.style.animation = 'none'; // renderGames' inline fadeUp must not replay
+                    card._lrWaveTimer = null;
+                }, i * staggerMs + 500);
+            });
+        }
+
         function enterBatchFromCard(id) {
             batchState.active = true;
             batchState.ids.clear();
@@ -4972,6 +4992,8 @@
             closeFeedFilter();
             closeBatchMenu();
             updateBatchUI();
+            const card = Array.prototype.slice.call(document.querySelectorAll('#games-grid .game-card')).find(function (c) { return c.getAttribute('data-lr-id') === id; });
+            runFeedWave(card ? [card] : [], 0); // long-press = single-card pulse, not the whole feed
         }
 
         function exitBatchSelection(silent) {
@@ -4994,6 +5016,7 @@
                 batchState.active = true;
                 batchState.ids.clear();
                 updateBatchUI();
+                runFeedWave(Array.prototype.slice.call(document.querySelectorAll('#games-grid .game-card')), 8);
                 openBatchMenu();
             } else {
                 updateBatchUI();
@@ -14295,7 +14318,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.09.2';
+        window.BUILD_VERSION = '2026.12.09.4';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

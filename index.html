@@ -527,6 +527,31 @@
         .globe-count { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
         @media (prefers-reduced-motion: reduce) { .globe-btn, .globe-mount-wrap { transition: none; } }
 
+        /* 2026.12.10.1 — first-run field guide (coach marks) */
+        #lr-tour-overlay { position: fixed; inset: 0; z-index: 10001; pointer-events: none; }
+        .lr-tour-curtain { position: absolute; pointer-events: auto; background: rgba(28, 20, 12, .68); transition: top .34s cubic-bezier(.2,.8,.2,1), left .34s cubic-bezier(.2,.8,.2,1), width .34s cubic-bezier(.2,.8,.2,1), height .34s cubic-bezier(.2,.8,.2,1); }
+        .dark .lr-tour-curtain { background: rgba(4, 7, 14, .78); }
+        #lr-tour-spot { position: absolute; pointer-events: none; border: 2px solid #f59e0b; border-radius: 18px; box-shadow: 0 0 0 5px rgba(245,158,11,.22), 0 14px 38px rgba(0,0,0,.34); transition: top .34s cubic-bezier(.2,.8,.2,1), left .34s cubic-bezier(.2,.8,.2,1), width .34s cubic-bezier(.2,.8,.2,1), height .34s cubic-bezier(.2,.8,.2,1); animation: lrTourPulse 1.9s ease-in-out infinite; }
+        @keyframes lrTourPulse { 0%,100% { box-shadow: 0 0 0 5px rgba(245,158,11,.20), 0 14px 38px rgba(0,0,0,.34); } 50% { box-shadow: 0 0 0 11px rgba(245,158,11,.06), 0 14px 38px rgba(0,0,0,.34); } }
+        #lr-tour-card { position: absolute; pointer-events: auto; width: min(350px, calc(100vw - 28px)); box-sizing: border-box; padding: 18px 18px 14px; border-radius: 22px; background: rgba(255,251,242,.985); color: #4a2c15; border: 1px solid rgba(180,83,9,.34); box-shadow: 0 20px 60px rgba(28,20,12,.32); transition: top .34s cubic-bezier(.2,.8,.2,1), left .34s cubic-bezier(.2,.8,.2,1); }
+        .dark #lr-tour-card { background: rgba(21,24,33,.985); color: #f5f1e8; border-color: rgba(0,243,255,.28); box-shadow: 0 20px 60px rgba(0,0,0,.55); }
+        #lr-tour-count { font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #b45309; margin-bottom: 7px; }
+        .dark #lr-tour-count { color: #00d2dd; }
+        #lr-tour-title { font-size: 17px; line-height: 1.2; font-weight: 900; margin-bottom: 7px; }
+        #lr-tour-body { font-size: 12px; line-height: 1.62; opacity: .9; margin-bottom: 15px; }
+        #lr-tour-dots { display: flex; gap: 6px; margin-bottom: 13px; }
+        .lr-tour-dot { width: 18px; height: 3px; border-radius: 999px; background: rgba(180,83,9,.24); }
+        .dark .lr-tour-dot { background: rgba(255,255,255,.22); }
+        .lr-tour-dot.on { background: #f59e0b; }
+        .dark .lr-tour-dot.on { background: #00d2dd; }
+        #lr-tour-actions { display: flex; align-items: center; gap: 8px; }
+        #lr-tour-skip { margin-right: auto; border: 0; background: transparent; color: #8a6a4d; font-size: 11px; font-weight: 800; cursor: pointer; padding: 7px 4px; }
+        .dark #lr-tour-skip { color: #aba8a0; }
+        .lr-tour-btn { border: 1px solid rgba(180,83,9,.28); background: rgba(255,255,255,.6); color: #4a2c15; border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: 900; cursor: pointer; }
+        .dark .lr-tour-btn { background: rgba(255,255,255,.06); color: #f5f1e8; border-color: rgba(255,255,255,.16); }
+        #lr-tour-next { border-color: #b45309; background: #b45309; color: #fff; }
+        .dark #lr-tour-next { border-color: #00d2dd; background: #00d2dd; color: #071014; }
+        @media (prefers-reduced-motion: reduce) { #lr-tour-spot { animation: none; } .lr-tour-curtain, #lr-tour-card, #lr-tour-spot { transition: none; } }
     </style>
 </head>
 <body class="bg-light-bg dark:bg-dark-bg text-gray-800 dark:text-gray-200 h-screen overflow-hidden transition-colors duration-300">
@@ -1496,6 +1521,18 @@
             </div>
           </div>
 
+          <!-- 2026.12.10.1: replayable first-run field guide -->
+          <div class="glass-panel p-5 rounded-3xl shadow-sm border border-light-border dark:border-gray-800">
+            <h3 class="text-sm font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
+              <i class="ph-fill ph-map-trifold text-amber-500"></i>
+              <span id="ui-tour-replay-label">Quick guide</span>
+            </h3>
+            <button id="tour-replay-btn" onclick="window.startOnboarding(true)" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold text-sm transition active:scale-[0.98] border border-amber-200/70 dark:border-amber-500/25">
+              <i class="ph-bold ph-graduation-cap"></i>
+              <span id="ui-tour-replay">Replay tutorial</span>
+            </button>
+          </div>
+
           <!-- Theme Section -->
           <div class="glass-panel p-6 rounded-3xl shadow-sm border border-light-border dark:border-gray-800">
             <h3 class="text-sm font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-4 flex items-center gap-2">
@@ -2170,6 +2207,30 @@
         Object.assign(i18n.ja, { platTogglesTitle: "プラットフォーム", platTogglesDesc: "オフにすると、そのタブとゲームがフィードから非表示になります。" });
         Object.assign(i18n.ko, { platTogglesTitle: "플랫폼", platTogglesDesc: "끄면 해당 탭과 게임이 피드에서 숨겨집니다." });
         Object.assign(i18n.pt, { platTogglesTitle: "Plataformas", platTogglesDesc: "Desative uma plataforma para ocultar sua aba e seus jogos do feed." });
+
+        // First-run field guide i18n (2026.12.10.1)
+        Object.assign(i18n.en, { tourStep: 'Step {n} of {total}', tourNext: 'Next', tourBack: 'Back', tourSkip: 'Skip', tourDone: 'Done', tourReplay: 'Replay tutorial', tourQuickGuide: 'Quick guide', tourSettingsTitle: 'Settings and language', tourSettingsBody: 'Start here. Change the app language any time — your choice stays on this device.', tourFeedTitle: 'Feed', tourFeedBody: 'Each card is a live free-game deal. Tap Claim to add it to your library; long-press or press Select to change several at once.', tourLibraryTitle: 'Your library', tourLibraryBody: 'Claimed games stay here even after a deal expires. Total games and total saved update automatically.', tourAnalyticsTitle: 'Loot analytics', tourAnalyticsBody: 'See your loot by store, month and price. Loot Wrapped turns your history into a share card.' });
+        Object.assign(i18n['zh-CN'], { tourStep: '第 {n} 步，共 {total} 步', tourNext: '下一步', tourBack: '上一步', tourSkip: '跳过', tourDone: '完成', tourReplay: '重看教学', tourQuickGuide: '快速教学', tourSettingsTitle: '设置与语言', tourSettingsBody: '从这里开始。随时切换 app 语言，选择会保存在本机。', tourFeedTitle: '游戏流', tourFeedBody: '每张卡都是当前限免游戏。点「立即领取」会存进游戏库；长按或按 Select 可以一次改多个状态。', tourLibraryTitle: '我的白嫖库', tourLibraryBody: '领取过的游戏会存在这里，限免结束也不会消失。游戏总数和累计省下会自动更新。', tourAnalyticsTitle: '战利品统计', tourAnalyticsBody: '按商店、月份和价格查看你的白嫖记录；Loot Wrapped 会把记录变成分享卡。' });
+        Object.assign(i18n['zh-TW'], { tourStep: '第 {n} 步，共 {total} 步', tourNext: '下一步', tourBack: '上一步', tourSkip: '跳過', tourDone: '完成', tourReplay: '重看教學', tourQuickGuide: '快速教學', tourSettingsTitle: '設定與語言', tourSettingsBody: '從這裡開始。隨時切換 app 語言，選擇會保存在本機。', tourFeedTitle: '遊戲流', tourFeedBody: '每張卡都是當前限免遊戲。點「立即領取」會存進遊戲庫；長按或按 Select 可以一次改多個狀態。', tourLibraryTitle: '我的白嫖庫', tourLibraryBody: '領取過的遊戲會存在這裡，限免結束也不會消失。遊戲總數和累計省下會自動更新。', tourAnalyticsTitle: '戰利品統計', tourAnalyticsBody: '按商店、月份和價格查看你的白嫖紀錄；Loot Wrapped 會把記錄變成分享卡。' });
+        Object.assign(i18n.es, { tourStep: 'Paso {n} de {total}', tourNext: 'Siguiente', tourBack: 'Atrás', tourSkip: 'Omitir', tourDone: 'Listo', tourReplay: 'Ver tutorial otra vez', tourQuickGuide: 'Guía rápida', tourSettingsTitle: 'Idioma y ajustes', tourSettingsBody: 'Empieza aquí. Cambia el idioma cuando quieras; se guarda en este dispositivo.', tourFeedTitle: 'Feed', tourFeedBody: 'Cada tarjeta es una oferta gratuita activa. Toca Reclamar para guardarla; mantén pulsado o pulsa Select para cambiar varias a la vez.', tourLibraryTitle: 'Tu biblioteca', tourLibraryBody: 'Los juegos reclamados siguen aquí aunque expire la oferta. El total y el ahorro se actualizan solos.', tourAnalyticsTitle: 'Analíticas', tourAnalyticsBody: 'Mira tus juegos por tienda, mes y precio. Loot Wrapped convierte tu historial en una tarjeta para compartir.' });
+        Object.assign(i18n.fr, { tourStep: 'Étape {n} sur {total}', tourNext: 'Suivant', tourBack: 'Retour', tourSkip: 'Passer', tourDone: 'Terminé', tourReplay: 'Revoir le guide', tourQuickGuide: 'Guide rapide', tourSettingsTitle: 'Réglages et langue', tourSettingsBody: 'Commencez ici. Changez la langue à tout moment; votre choix reste sur cet appareil.', tourFeedTitle: 'Flux', tourFeedBody: 'Chaque carte est une offre gratuite en cours. Touchez Réclamer pour l’ajouter; appui long ou Select pour modifier plusieurs offres.', tourLibraryTitle: 'Votre bibliothèque', tourLibraryBody: 'Les jeux réclamés restent ici, même après la fin de l’offre. Total et économies se mettent à jour seuls.', tourAnalyticsTitle: 'Analyses', tourAnalyticsBody: 'Consultez vos jeux par boutique, mois et prix. Loot Wrapped transforme votre historique en carte à partager.' });
+        Object.assign(i18n.de, { tourStep: 'Schritt {n} von {total}', tourNext: 'Weiter', tourBack: 'Zurück', tourSkip: 'Überspringen', tourDone: 'Fertig', tourReplay: 'Tutorial wiederholen', tourQuickGuide: 'Kurzanleitung', tourSettingsTitle: 'Einstellungen und Sprache', tourSettingsBody: 'Hier beginnen. Sprache jederzeit ändern — die Wahl bleibt auf diesem Gerät.', tourFeedTitle: 'Feed', tourFeedBody: 'Jede Karte ist ein aktuelles Gratis-Angebot. Tippe auf Claimen, um es zu speichern; lang drücken oder Select ändert mehrere gleichzeitig.', tourLibraryTitle: 'Deine Bibliothek', tourLibraryBody: 'Eingelöste Spiele bleiben hier, auch nach Ablauf des Angebots. Anzahl und Ersparnis aktualisieren sich automatisch.', tourAnalyticsTitle: 'Statistik', tourAnalyticsBody: 'Sieh deine Spiele nach Store, Monat und Preis. Loot Wrapped macht aus deinem Verlauf eine teilbare Karte.' });
+        Object.assign(i18n.ru, { tourStep: 'Шаг {n} из {total}', tourNext: 'Далее', tourBack: 'Назад', tourSkip: 'Пропустить', tourDone: 'Готово', tourReplay: 'Повторить обучение', tourQuickGuide: 'Краткое руководство', tourSettingsTitle: 'Настройки и язык', tourSettingsBody: 'Начните здесь. Язык можно менять в любой момент; выбор сохраняется на устройстве.', tourFeedTitle: 'Лента', tourFeedBody: 'Каждая карточка — действующее бесплатное предложение. Нажмите «Забрать», чтобы сохранить; долгое нажатие или Select меняет несколько сразу.', tourLibraryTitle: 'Ваша библиотека', tourLibraryBody: 'Полученные игры остаются здесь, даже после окончания акции. Количество и экономия обновляются сами.', tourAnalyticsTitle: 'Аналитика', tourAnalyticsBody: 'Просмотр игр по магазину, месяцу и цене. Loot Wrapped превращает историю в карточку для отправки.' });
+        Object.assign(i18n.ja, { tourStep: '{total} ステップ中 {n}', tourNext: '次へ', tourBack: '戻る', tourSkip: 'スキップ', tourDone: '完了', tourReplay: 'チュートリアルを再表示', tourQuickGuide: 'クイックガイド', tourSettingsTitle: '設定と言語', tourSettingsBody: 'ここから始めます。言語はいつでも変更でき、設定はこの端末に保存されます。', tourFeedTitle: 'フィード', tourFeedBody: '各カードは現在の無料配布です。「Claim」でライブラリに保存。長押しや Select で複数をまとめて変更できます。', tourLibraryTitle: 'ライブラリ', tourLibraryBody: '取得したゲームはオファー終了後もここに残ります。合計数と節約額は自動で更新されます。', tourAnalyticsTitle: '分析', tourAnalyticsBody: 'ストア・月・価格別に記録を確認。Loot Wrapped は履歴を共有カードにします。' });
+        Object.assign(i18n.ko, { tourStep: '{total}단계 중 {n}단계', tourNext: '다음', tourBack: '뒤로', tourSkip: '건너뛰기', tourDone: '완료', tourReplay: '안내 다시 보기', tourQuickGuide: '빠른 안내', tourSettingsTitle: '설정 및 언어', tourSettingsBody: '여기서 시작하세요. 언어는 언제든 바꿀 수 있고 이 기기에 저장됩니다.', tourFeedTitle: '피드', tourFeedBody: '각 카드는 진행 중인 무료 게임입니다. Claim을 누르면 라이브러리에 저장되고, 길게 누르거나 Select로 여러 개를 한 번에 바꿀 수 있습니다.', tourLibraryTitle: '라이브러리', tourLibraryBody: '받은 게임은 혜택이 끝나도 여기에 남습니다. 총 개수와 절약액은 자동으로 갱신됩니다.', tourAnalyticsTitle: '분석', tourAnalyticsBody: '상점·월·가격별 기록을 확인하세요. Loot Wrapped는 기록을 공유 카드로 만듭니다.' });
+        Object.assign(i18n.pt, { tourStep: 'Passo {n} de {total}', tourNext: 'Próximo', tourBack: 'Voltar', tourSkip: 'Ignorar', tourDone: 'Concluir', tourReplay: 'Ver tutorial de novo', tourQuickGuide: 'Guia rápido', tourSettingsTitle: 'Definições e idioma', tourSettingsBody: 'Comece aqui. Mude o idioma quando quiser; a escolha fica neste dispositivo.', tourFeedTitle: 'Feed', tourFeedBody: 'Cada cartão é uma oferta gratuita ativa. Toque em Claim para guardar; toque longo ou Select altera vários de uma vez.', tourLibraryTitle: 'Biblioteca', tourLibraryBody: 'Os jogos reclamados ficam aqui, mesmo depois da oferta terminar. Total e poupança atualizam-se sozinhos.', tourAnalyticsTitle: 'Análises', tourAnalyticsBody: 'Veja seus jogos por loja, mês e preço. Loot Wrapped transforma seu histórico em um cartão para partilhar.' });
+
+        // Per-focus field-guide copy (2026.12.10.1)
+        Object.assign(i18n.en, { tourSettingsPlatformTitle: 'Platform switches', tourSettingsPlatformBody: 'Turn a platform off to hide its tab and its games from the feed.', tourFeedTabsTitle: 'Platform tabs', tourFeedTabsBody: 'Tap a tab to show only that platform. All shows every deal.', tourFeedFilterTitle: 'Feed filters', tourFeedFilterBody: 'Filter by claim status or expiring soon. Your choice can be remembered for next launch.', tourFeedSelectTitle: 'Select and long-press', tourFeedSelectBody: 'Press Select for batch status changes, or long-press one card. Claimed games go to your library.', tourLibraryFilterTitle: 'Library filters', tourLibraryFilterBody: 'Search, filter by status, sort, or switch grid/list view here.', tourLibraryDisplayTitle: 'Library display', tourLibraryDisplayBody: 'Your claimed games live in this grid. Counts and savings above update as you claim.' });
+        Object.assign(i18n['zh-CN'], { tourSettingsPlatformTitle: '平台开关', tourSettingsPlatformBody: '关掉一个平台，它的标签页和游戏就会从主页隐藏。', tourFeedTabsTitle: '平台标签', tourFeedTabsBody: '点标签只看某个平台；「全部」显示所有限免。', tourFeedFilterTitle: 'Feed 筛选', tourFeedFilterBody: '按领取状态或即将过期筛选；选择可以记住，下次打开继续生效。', tourFeedSelectTitle: 'Select 与长按', tourFeedSelectBody: '按 Select 改多个状态，长按只改一张。领取过的游戏会进游戏库。', tourLibraryFilterTitle: '游戏库筛选', tourLibraryFilterBody: '在这里搜索、按状态筛选、排序，或切换网格/列表视图。', tourLibraryDisplayTitle: '游戏显示区', tourLibraryDisplayBody: '领取过的游戏显示在这个网格里；上方的数量和省下金额会自动更新。' });
+        Object.assign(i18n['zh-TW'], { tourSettingsPlatformTitle: '平台開關', tourSettingsPlatformBody: '關掉一個平台，它的標籤頁和遊戲就會從主頁隱藏。', tourFeedTabsTitle: '平台標籤', tourFeedTabsBody: '點標籤只看某個平台；「全部」顯示所有限免。', tourFeedFilterTitle: 'Feed 篩選', tourFeedFilterBody: '按領取狀態或即將過期篩選；選擇可以記住，下次打開繼續生效。', tourFeedSelectTitle: 'Select 與長按', tourFeedSelectBody: '按 Select 改多個狀態，長按只改一張。領取過的遊戲會進遊戲庫。', tourLibraryFilterTitle: '遊戲庫篩選', tourLibraryFilterBody: '在這裡搜尋、按狀態篩選、排序，或切換網格/列表檢視。', tourLibraryDisplayTitle: '遊戲顯示區', tourLibraryDisplayBody: '領取過的遊戲顯示在這個網格裡；上方的數量和省下金額會自動更新。' });
+        Object.assign(i18n.es, { tourSettingsPlatformTitle: 'Interruptore de plataformas', tourSettingsPlatformBody: 'Desactiva una plataforma para ocultar su pestaña y sus juegos del feed.', tourFeedTabsTitle: 'Pestañas de plataforma', tourFeedTabsBody: 'Toca una pestaña para ver solo esa plataforma. All muestra todas las ofertas.', tourFeedFilterTitle: 'Filtros del feed', tourFeedFilterBody: 'Filtra por estado de reclamo o por caducidad próxima. Tu elección puede recordarse.', tourFeedSelectTitle: 'Seleccionar y mantener pulsado', tourFeedSelectBody: 'Pulsa Select para cambiar varios estados o mantén pulsada una tarjeta. Los juegos reclamados van a tu biblioteca.', tourLibraryFilterTitle: 'Filtros de biblioteca', tourLibraryFilterBody: 'Busca, filtra por estado, ordena o cambia entre vista de cuadrícula y lista aquí.', tourLibraryDisplayTitle: 'Área de juegos', tourLibraryDisplayBody: 'Tus juegos reclamados están en esta cuadrícula. El total y el ahorro se actualizan al reclamar.' });
+        Object.assign(i18n.fr, { tourSettingsPlatformTitle: 'Interrupteurs de plateforme', tourSettingsPlatformBody: 'Désactivez une plateforme pour masquer son onglet et ses jeux du flux.', tourFeedTabsTitle: 'Onglets de plateforme', tourFeedTabsBody: 'Touchez un onglet pour n’afficher que cette plateforme. All montre toutes les offres.', tourFeedFilterTitle: 'Filtres du flux', tourFeedFilterBody: 'Filtrez par statut de réclamation ou par expiration proche. Votre choix peut être mémorisé.', tourFeedSelectTitle: 'Sélection et appui long', tourFeedSelectBody: 'Touchez Select pour modifier plusieurs statuts, ou appui long sur une carte. Les jeux réclamés vont dans la bibliothèque.', tourLibraryFilterTitle: 'Filtres de bibliothèque', tourLibraryFilterBody: 'Recherchez, filtrez par statut, triez ou basculez entre grille et liste ici.', tourLibraryDisplayTitle: 'Zone d’affichage', tourLibraryDisplayBody: 'Vos jeux réclamés sont dans cette grille. Le total et les économies se mettent à jour à chaque réclamation.' });
+        Object.assign(i18n.de, { tourSettingsPlatformTitle: 'Plattform-Schalter', tourSettingsPlatformBody: 'Plattform ausschalten, um ihren Tab und ihre Spiele im Feed auszublenden.', tourFeedTabsTitle: 'Plattform-Tabs', tourFeedTabsBody: 'Tippe auf einen Tab, um nur diese Plattform zu sehen. All zeigt alle Angebote.', tourFeedFilterTitle: 'Feed-Filter', tourFeedFilterBody: 'Nach Claim-Status oder baldigem Ablauf filtern. Deine Auswahl kann gespeichert werden.', tourFeedSelectTitle: 'Auswählen und lang drücken', tourFeedSelectBody: 'Select ändert mehrere Status, langes Drücken nur eine Karte. Eingelöste Spiele landen in der Bibliothek.', tourLibraryFilterTitle: 'Bibliotheksfilter', tourLibraryFilterBody: 'Hier suchen, nach Status filtern, sortieren oder zwischen Raster und Liste wechseln.', tourLibraryDisplayTitle: 'Anzeigebereich', tourLibraryDisplayBody: 'Deine eingelösten Spiele stehen in diesem Raster. Anzahl und Ersparnis aktualisieren sich automatisch.' });
+        Object.assign(i18n.ru, { tourSettingsPlatformTitle: 'Переключатели платформ', tourSettingsPlatformBody: 'Отключите платформу, чтобы скрыть её вкладку и игры из ленты.', tourFeedTabsTitle: 'Вкладки платформ', tourFeedTabsBody: 'Нажмите вкладку, чтобы показать только эту платформу. All показывает все предложения.', tourFeedFilterTitle: 'Фильтры ленты', tourFeedFilterBody: 'Фильтр по статусу получения или скорому окончанию. Выбор можно запомнить.', tourFeedSelectTitle: 'Выбор и долгое нажатие', tourFeedSelectBody: 'Select меняет несколько статусов, долгое нажатие — одну карточку. Полученные игры идут в библиотеку.', tourLibraryFilterTitle: 'Фильтры библиотеки', tourLibraryFilterBody: 'Здесь можно искать, фильтровать по статусу, сортировать и менять вид сетки/списка.', tourLibraryDisplayTitle: 'Область игр', tourLibraryDisplayBody: 'Полученные игры находятся в этой сетке. Количество и экономия обновляются автоматически.' });
+        Object.assign(i18n.ja, { tourSettingsPlatformTitle: 'プラットフォームスイッチ', tourSettingsPlatformBody: 'オフにすると、そのタブとゲームがフィードから非表示になります。', tourFeedTabsTitle: 'プラットフォームタブ', tourFeedTabsBody: 'タブを押すとそのプラットフォームだけを表示します。All はすべて表示します。', tourFeedFilterTitle: 'フィード絞り込み', tourFeedFilterBody: '取得状態やまもなく終了で絞り込みます。選択は次回起動時に記憶できます。', tourFeedSelectTitle: 'Select と長押し', tourFeedSelectBody: 'Select は複数をまとめて変更、長押しは1枚だけ変更します。取得したゲームはライブラリへ保存されます。', tourLibraryFilterTitle: 'ライブラリ絞り込み', tourLibraryFilterBody: '検索、状態フィルター、並べ替え、グリッド/リスト表示の切替はここです。', tourLibraryDisplayTitle: 'ゲーム表示エリア', tourLibraryDisplayBody: '取得済みのゲームはこのグリッドに表示されます。件数と節約額は自動で更新されます。' });
+        Object.assign(i18n.ko, { tourSettingsPlatformTitle: '플랫폼 스위치', tourSettingsPlatformBody: '끄면 해당 탭과 게임이 피드에서 숨겨집니다.', tourFeedTabsTitle: '플랫폼 탭', tourFeedTabsBody: '탭을 누르면 해당 플랫폼만 표시됩니다. All은 모든 혜택을 보여줍니다.', tourFeedFilterTitle: '피드 필터', tourFeedFilterBody: '수령 상태나 곧 종료 여부로 필터링합니다. 선택은 다음 실행에도 기억할 수 있습니다.', tourFeedSelectTitle: 'Select와 길게 누르기', tourFeedSelectBody: 'Select는 여러 상태를 한 번에 바꾸고, 길게 누르기는 한 장만 바꿉니다. 받은 게임은 라이브러리로 저장됩니다.', tourLibraryFilterTitle: '라이브러리 필터', tourLibraryFilterBody: '여기서 검색, 상태 필터, 정렬, 그리드/목록 보기 전환을 할 수 있습니다.', tourLibraryDisplayTitle: '게시 영역', tourLibraryDisplayBody: '받은 게임은 이 그리드에 표시됩니다. 개수와 절약액은 자동으로 갱신됩니다.' });
+        Object.assign(i18n.pt, { tourSettingsPlatformTitle: 'Interruptores de plataforma', tourSettingsPlatformBody: 'Desative uma plataforma para ocultar sua aba e seus jogos do feed.', tourFeedTabsTitle: 'Abas de plataforma', tourFeedTabsBody: 'Toque numa aba para ver só essa plataforma. All mostra todas as ofertas.', tourFeedFilterTitle: 'Filtros do feed', tourFeedFilterBody: 'Filtre por estado de resgate ou por expiração próxima. A escolha pode ficar guardada.', tourFeedSelectTitle: 'Selecionar e toque longo', tourFeedSelectBody: 'Select muda vários estados; toque longo muda apenas um cartão. Jogos resgatados vão para a biblioteca.', tourLibraryFilterTitle: 'Filtros da biblioteca', tourLibraryFilterBody: 'Pesquise, filtre por estado, ordene ou alterne entre grelha e lista aqui.', tourLibraryDisplayTitle: 'Área de jogos', tourLibraryDisplayBody: 'Seus jogos resgatados ficam nesta grelha. Total e poupança atualizam-se sozinhos.' });
 
         // --- DATA STORE (2026.11.19.1: OPFS PRIMARY ERA — LZ-String retired for storage) ---
         // The keys that used to be LZ-compressed into localStorage now live in the
@@ -4505,6 +4566,8 @@
 
               // 🚀 NEW: Pre-build the library in the background instantly!
               renderLibrary();
+              // 2026.12.10.1: first-run field guide after boot settles (feed cards exist).
+              try { if (window.__lrTour) window.__lrTour.startIfNeeded(); } catch (e) {}
         }
 
         // === Feed Filter Dropdown ===
@@ -14079,6 +14142,9 @@
             // Update Settings panel text
             safeSetText('ui-settings-title', t.settingsTitle);
             safeSetText('ui-settings-language', t.settingsLanguage);
+            safeSetText('ui-tour-replay', t.tourReplay);
+            safeSetText('ui-tour-replay-label', t.tourQuickGuide);
+            if (window.__lrTour && window.__lrTour.active) window.__lrTour.refreshText();
             safeSetText('ui-settings-theme', t.settingsTheme);
             safeSetText('ui-theme-light', t.themeLight);
             safeSetText('ui-theme-dark', t.themeDark);
@@ -14311,6 +14377,281 @@
         };
         // ---------------------------
 
+        // --- FIRST-RUN FIELD GUIDE (2026.12.10.1) ---
+        // Auto-opens each surface, spotlights one real control, then moves on with Next.
+        // Skip/Done write one localStorage key; Settings > Replay tutorial starts it again.
+        (function () {
+          const KEY = 'lootradar_onboarding_v1';
+          const tour = { active: false, index: 0, focusIndex: 0, returnTo: 'feed' };
+          const delay = (ms) => new Promise(function (r) { setTimeout(r, ms); });
+          const tr = function () { return (i18n && i18n[state.lang]) || (i18n && i18n.en) || {}; };
+
+          function isOpen(id) {
+            const el = document.getElementById(id);
+            if (!el) return false;
+            return id === 'library-modal' ? !el.classList.contains('pointer-events-none') : !el.classList.contains('hidden');
+          }
+          function flip(id) {
+            if (id === 'settings-modal' && typeof toggleSettings === 'function') toggleSettings();
+            else if (id === 'library-modal' && typeof toggleLibrary === 'function') toggleLibrary();
+            else if (id === 'stats-modal' && typeof toggleStats === 'function') toggleStats();
+          }
+          function openModal(id) { if (!isOpen(id)) flip(id); }
+          function closeModal(id) { if (isOpen(id)) flip(id); }
+          function closeAll() { closeModal('stats-modal'); closeModal('library-modal'); closeModal('settings-modal'); }
+          function currentReturn() {
+            if (isOpen('stats-modal')) return 'stats';
+            if (isOpen('library-modal')) return 'library';
+            if (isOpen('settings-modal')) return 'settings';
+            return 'feed';
+          }
+          function restore() {
+            if (tour.returnTo === 'stats') openModal('stats-modal');
+            else if (tour.returnTo === 'library') openModal('library-modal');
+            else if (tour.returnTo === 'settings') openModal('settings-modal');
+          }
+          function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+          function markSeen() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+
+          // Four user-facing steps; each step may spotlight several real controls in turn.
+          // Next walks focuses inside a step, then advances to the next step.
+          const steps = [
+            {
+              id: 'settings',
+              prepare: function () { closeModal('stats-modal'); closeModal('library-modal'); openModal('settings-modal'); return delay(430); },
+              focuses: [
+                { id: 'language', target: function () { return document.querySelector('#settings-modal .lr-dd-btn') || document.getElementById('settings-lang-select'); } },
+                { id: 'platform', target: function () { return document.getElementById('platform-toggles') || document.getElementById('settings-modal'); } }
+              ]
+            },
+            {
+              id: 'feed',
+              prepare: function () { closeAll(); const app = document.getElementById('app-container'); if (app) app.scrollTop = 0; return delay(430); },
+              focuses: [
+                { id: 'tabs', target: function () { return document.getElementById('platform-tabs') || document.getElementById('feed-search-row'); } },
+                { id: 'filter', target: function () { return document.getElementById('feed-filter-btn'); } },
+                { id: 'select', target: function () { return document.getElementById('feed-select-btn'); } }
+              ]
+            },
+            {
+              id: 'library',
+              prepare: function () { closeModal('stats-modal'); closeModal('settings-modal'); openModal('library-modal'); return delay(450); },
+              focuses: [
+                { id: 'totals', target: function () { return document.getElementById('lib-total-count') || document.getElementById('library-modal'); } },
+                { id: 'filter', target: function () { return document.getElementById('lib-dropdown-wrapper') || document.getElementById('library-modal'); } },
+                { id: 'display', target: function () { return document.getElementById('library-grid') || document.getElementById('library-empty') || document.getElementById('library-modal'); } }
+              ]
+            },
+            {
+              id: 'analytics',
+              prepare: function () { openModal('stats-modal'); return delay(450); },
+              focuses: [
+                { id: 'overview', target: function () { return document.querySelector('#stats-modal .glass-header') || document.getElementById('stats-container'); } }
+              ]
+            }
+          ];
+
+          function build() {
+            if (document.getElementById('lr-tour-overlay')) return;
+            const wrap = document.createElement('div');
+            wrap.id = 'lr-tour-overlay';
+            wrap.setAttribute('role', 'dialog');
+            wrap.setAttribute('aria-modal', 'true');
+            wrap.innerHTML =
+              '<div class="lr-tour-curtain" data-lr="top"></div>' +
+              '<div class="lr-tour-curtain" data-lr="bottom"></div>' +
+              '<div class="lr-tour-curtain" data-lr="left"></div>' +
+              '<div class="lr-tour-curtain" data-lr="right"></div>' +
+              '<div id="lr-tour-spot"></div>' +
+              '<div id="lr-tour-card">' +
+                '<div id="lr-tour-count"></div>' +
+                '<div id="lr-tour-title"></div>' +
+                '<div id="lr-tour-body"></div>' +
+                '<div id="lr-tour-dots"></div>' +
+                '<div id="lr-tour-actions">' +
+                  '<button type="button" id="lr-tour-skip"></button>' +
+                  '<button type="button" class="lr-tour-btn" id="lr-tour-back"></button>' +
+                  '<button type="button" class="lr-tour-btn" id="lr-tour-next"></button>' +
+                '</div>' +
+              '</div>';
+            document.body.appendChild(wrap);
+            document.getElementById('lr-tour-next').addEventListener('click', function () { advance(1); });
+            document.getElementById('lr-tour-back').addEventListener('click', function () { advance(-1); });
+            document.getElementById('lr-tour-skip').addEventListener('click', function () { finish(true); });
+          }
+
+          function currentFocus() {
+            const step = steps[tour.index];
+            return step && step.focuses && step.focuses[tour.focusIndex];
+          }
+          function rect() {
+            const focus = currentFocus();
+            const el = focus && focus.target && focus.target();
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height || r.bottom < 0 || r.top > window.innerHeight) return null;
+            const p = r.width > 340 ? 10 : 8;
+            return {
+              left: Math.max(6, r.left - p),
+              top: Math.max(6, r.top - p),
+              width: Math.min(window.innerWidth - 12, r.width + p * 2),
+              height: Math.min(window.innerHeight - 12, r.height + p * 2)
+            };
+          }
+
+          function position() {
+            if (!tour.active) return;
+            const overlay = document.getElementById('lr-tour-overlay');
+            if (!overlay) return;
+            overlay.style.display = 'block';
+            const vw = window.innerWidth, vh = window.innerHeight;
+            const spot = document.getElementById('lr-tour-spot');
+            const r = rect();
+            const c = { top: overlay.querySelector('[data-lr="top"]'), bottom: overlay.querySelector('[data-lr="bottom"]'), left: overlay.querySelector('[data-lr="left"]'), right: overlay.querySelector('[data-lr="right"]') };
+            if (!r) {
+              c.top.style.cssText = 'left:0;top:0;width:' + vw + 'px;height:' + vh + 'px;';
+              c.bottom.style.cssText = c.left.style.cssText = c.right.style.cssText = 'left:0;top:0;width:0;height:0;';
+              spot.style.display = 'none';
+            } else {
+              spot.style.display = 'block';
+              spot.style.left = r.left + 'px'; spot.style.top = r.top + 'px'; spot.style.width = r.width + 'px'; spot.style.height = r.height + 'px';
+              c.top.style.cssText = 'left:0;top:0;width:' + vw + 'px;height:' + r.top + 'px;';
+              c.bottom.style.cssText = 'left:0;top:' + (r.top + r.height) + 'px;width:' + vw + 'px;height:' + Math.max(0, vh - r.top - r.height) + 'px;';
+              c.left.style.cssText = 'left:0;top:' + r.top + 'px;width:' + r.left + 'px;height:' + r.height + 'px;';
+              c.right.style.cssText = 'left:' + (r.left + r.width) + 'px;top:' + r.top + 'px;width:' + Math.max(0, vw - r.left - r.width) + 'px;height:' + r.height + 'px;';
+            }
+            const card = document.getElementById('lr-tour-card');
+            const cw = card.offsetWidth, ch = card.offsetHeight;
+            let x = r ? r.left + r.width / 2 - cw / 2 : vw / 2 - cw / 2;
+            x = Math.max(14, Math.min(vw - cw - 14, x));
+            let y;
+            if (!r) y = vh / 2 - ch / 2;
+            else if (r.bottom + ch + 22 <= vh - 12) y = r.bottom + 14;
+            else if (r.top - ch - 22 >= 12) y = r.top - ch - 14;
+            else y = Math.max(12, vh - ch - 12);
+            card.style.left = x + 'px'; card.style.top = y + 'px';
+          }
+
+          function keysFor(focus, step) {
+            const cap = focus.id.charAt(0).toUpperCase() + focus.id.slice(1);
+            const scap = step.id.charAt(0).toUpperCase() + step.id.slice(1);
+            return {
+              title: 'tour' + scap + cap + 'Title',
+              body: 'tour' + scap + cap + 'Body',
+              fallbackTitle: 'tour' + scap + 'Title',
+              fallbackBody: 'tour' + scap + 'Body'
+            };
+          }
+
+          function refreshText() {
+            if (!tour.active) return;
+            const t = tr(), step = steps[tour.index], focus = currentFocus();
+            const count = document.getElementById('lr-tour-count');
+            const title = document.getElementById('lr-tour-title');
+            const body = document.getElementById('lr-tour-body');
+            const dots = document.getElementById('lr-tour-dots');
+            if (!count || !title || !body || !dots || !focus) return;
+            const k = keysFor(focus, step);
+            count.textContent = String(t.tourStep || 'Step {n} of {total}').replace('{n}', tour.index + 1).replace('{total}', steps.length);
+            title.textContent = t[k.title] || t[k.fallbackTitle] || '';
+            body.textContent = t[k.body] || t[k.fallbackBody] || '';
+            dots.innerHTML = steps.map(function (_, i) { return '<span class="lr-tour-dot' + (i === tour.index ? ' on' : '') + '"></span>'; }).join('');
+            document.getElementById('lr-tour-skip').textContent = t.tourSkip || 'Skip';
+            document.getElementById('lr-tour-back').textContent = t.tourBack || 'Back';
+            const lastFocus = tour.index === steps.length - 1 && tour.focusIndex === step.focuses.length - 1;
+            document.getElementById('lr-tour-next').textContent = lastFocus ? (t.tourDone || 'Done') : (t.tourNext || 'Next');
+            position();
+          }
+
+          function showFocus() {
+            const focus = currentFocus();
+            if (focus && focus.target) {
+              const el = focus.target();
+              if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
+            }
+            refreshText();
+            position();
+            setTimeout(position, 60);
+            const next = document.getElementById('lr-tour-next');
+            if (next) next.focus({ preventScroll: true });
+          }
+
+          async function go(index, toLastFocus) {
+            if (!tour.active) return;
+            tour.index = Math.max(0, Math.min(steps.length - 1, index));
+            const step = steps[tour.index];
+            tour.focusIndex = toLastFocus ? Math.max(0, step.focuses.length - 1) : 0;
+            try { await step.prepare(); } catch (e) {}
+            showFocus();
+          }
+
+          function advance(delta) {
+            if (!tour.active) return;
+            const step = steps[tour.index];
+            const nextFocus = tour.focusIndex + delta;
+            if (delta > 0 && nextFocus < step.focuses.length) { tour.focusIndex = nextFocus; showFocus(); return; }
+            if (delta < 0 && nextFocus >= 0) { tour.focusIndex = nextFocus; showFocus(); return; }
+            const nextStep = tour.index + delta;
+            if (nextStep < 0 || nextStep >= steps.length) { if (delta > 0) finish(true); return; }
+            go(nextStep, delta < 0);
+          }
+
+          function onKey(e) {
+            if (!tour.active) return;
+            if (e.key === 'Escape') { e.preventDefault(); finish(true); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); advance(1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); advance(-1); }
+          }
+
+          function finish(done) {
+            if (!tour.active) return;
+            tour.active = false;
+            document.removeEventListener('keydown', onKey, true);
+            document.removeEventListener('scroll', position, true);
+            window.removeEventListener('resize', position);
+            const overlay = document.getElementById('lr-tour-overlay');
+            if (overlay) overlay.style.display = 'none';
+            if (done) markSeen();
+            closeAll();
+            restore();
+          }
+
+          function start(force) {
+            if (tour.active) return;
+            if (!force && seen()) return;
+            build();
+            tour.active = true;
+            tour.index = 0;
+            tour.focusIndex = 0;
+            tour.returnTo = currentReturn();
+            document.addEventListener('keydown', onKey, true);
+            document.addEventListener('scroll', position, true);
+            window.addEventListener('resize', position);
+            go(0);
+          }
+
+          function startIfNeeded() {
+            if (seen()) return;
+            setTimeout(function () { start(false); }, 900);
+          }
+
+          window.startOnboarding = start;
+          window.__lrTour = {
+            get active() { return tour.active; },
+            get index() { return tour.index; },
+            get focusIndex() { return tour.focusIndex; },
+            get focusCount() { return steps[tour.index] ? steps[tour.index].focuses.length : 0; },
+            key: KEY,
+            stepIds: steps.map(function (s) { return s.id; }),
+            start: start,
+            finish: finish,
+            advance: advance,
+            refreshText: refreshText,
+            position: position,
+            startIfNeeded: startIfNeeded
+          };
+        })();
+
         // --- NEW VERSION NOTIFIER ---
         // An installed app / open tab keeps its loaded page in memory and never
         // reloads on its own, so new deploys don't reach the user until they
@@ -14318,7 +14659,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.09.4';
+        window.BUILD_VERSION = '2026.12.10.1';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

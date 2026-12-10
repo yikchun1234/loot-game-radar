@@ -14564,11 +14564,20 @@
           function feedSelectSpot() {
             return unionSpot(document.getElementById('feed-select-btn'), document.getElementById('batch-select-menu'));
           }
-          function onTourClick(e) {
+          let tourRepositionToken = 0;
+          function onTourClick() {
             if (!tour.active) return;
-            // Any click may open OR close a panel inside a spotlight; re-measure
-            // after the DOM/class change so the amber box follows the real UI.
-            setTimeout(function () { if (tour.active) { refreshText(); position(); } }, 80);
+            // Panels add their open class on a later frame and animate for
+            // ~200ms. One delayed measure can happen before the class lands,
+            // leaving the amber box stuck on the button until another click.
+            // Keep re-measuring through the open/close animation instead.
+            const token = ++tourRepositionToken;
+            let ticks = 0;
+            const timer = setInterval(function () {
+              if (!tour.active || token !== tourRepositionToken) { clearInterval(timer); return; }
+              position();
+              if (++ticks >= 24) clearInterval(timer);
+            }, 25);
           }
 
           // Four user-facing steps; each step may spotlight several real controls in turn.
@@ -14821,6 +14830,7 @@
           function finish(done) {
             if (!tour.active) return;
             tour.active = false;
+            tourRepositionToken++;
             document.removeEventListener('keydown', onKey, true);
             document.removeEventListener('click', onTourClick, true);
             document.removeEventListener('scroll', position, true);
@@ -14879,7 +14889,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.10.7';
+        window.BUILD_VERSION = '2026.12.10.8';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

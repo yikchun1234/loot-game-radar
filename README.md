@@ -39,19 +39,19 @@
 * 🌌 **Loot Globe (3D Collection Sky):** One layered constellation for your whole collection: a **glowing golden main core** (a luminous orb with a soft halo — a visual nod to living-neural-network dashboards) at the center wired to three **dimension hubs** — **Platform**, **Store**, **Month** — which branch into value hubs (Epic, Steam, October…) holding your game **stars**. Every star hangs from ALL three of its dimensions at once, so tapping a game lights up its whole relation chain — its month, store and platform hubs, the path up to the main core, plus every fellow star sharing any of those hubs — while the rest of the sky fades back **and the lit links glow champagne gold**. Tap a hub to light its entire branch; tap again to release. No mode switching, no dropdown — one sky has it all. A **time slider** replays your history: new stars **pop in** as you drag toward today and **fold away** when you drag back, **each link growing in and out together with the dots it connects** (no more bare constellation lines hanging around before their stars arrive), and a play button sweeps the growth from your very first claim; the bottom bar sits raised above the screen edge so swiping it never triggers the phone's home/close gesture. The panel shows an interactive mini preview; one tap opens the immersive fullscreen globe. The 3D engine (three.js + 3d-force-graph) is **lazy-loaded from pinned CDN builds** only when you actually open the globe — the feed and dashboard never pay the cost — and browsers without WebGL get a graceful text fallback instead of a broken canvas. (Retired: the Streak Flame panel and Claim Streak card — a leaderboard that scored you for skipping days read as pressure, not celebration; and the group-by dropdown — replaced by the always-visible layered sky.)
 * 🎉 **Loot Wrapped (Seasonal Share Card):** A Spotify-Wrapped-style yearly recap rendered entirely on an HTML canvas (1080×1920, exact 9:16 story ratio) with a **4-card carousel** — **LOOT SOURCES → CLAIM RHYTHM → TOP 10 GAMES → Loot Wrapped numbers** — each with its own PNG filename and the same **built-in QR code** pointing to the live app. The cards cover games claimed, total saved, favorite store, fastest claim, midnight raids, best haul day, biggest haul, a 12-month activity strip, source breakdown and hour buckets. Swipe or use arrows/keyboard to move between cards; a default-off Web Audio lo-fi toggle can be switched on. A year only unlocks when that year's Wrapped season opens on **Dec 14** — a January claim never unlocks the new year. When two or more years are unlocked the picker also offers **Lifetime**; when only one year is unlocked the picker disappears entirely in favor of one long **Generate My Card** button. Wrapped is **season-limited**: the panel appears from **Dec 14 to Jan 7**, with a live **"Share before close" countdown** rendered as a true airport split-flap board — each digit is sliced at a seam and its top half physically falls (revealing the new number underneath) as the deadline (**Jan 7, 23:59:59**) approaches — rarity is the feature. (Developers can preview it year-round via Hidden Developer Mode.)
 * ⚙️ **Settings Panel:** Unified settings hub with **QR Code sharing** (scan to share app with friends), **Language selector**, **Theme toggle** (Light/Dark), **Device Sync** controls, and **platform enable toggles** — switch off any store platform you don't care about and its tab plus its cards in the All-view feed disappear instantly (tabs that are disabled while active fall back to All; disabled-but-still-visible rules keep you from ever staring at an empty feed). Features native Web Share API support on mobile for one-tap sharing.
-* 🗜️ **OPFS-Primary Storage (plain JSON + native gzip):** Your data lives in the **Origin Private File System** — the browser's private, quota-generous storage — as **plain JSON** inside a snapshot file wrapped in a **native gzip envelope (`1f8b`)** for on-disk efficiency, with one rotated generation (`snapshot.bin` → `snapshot_v2_prev.bin`). The frozen v1 rescue ladder has been retired: after a healthy boot its two backup files are deleted, leaving v2-prev as the only backup. **LZ-String is gone** — snapshots and Cloud Sync PIN payloads use native gzip only. Export/import over the wire stays compressed: the Cloud Sync PIN payload uses a self-describing **`GZ1:` native-gzip envelope**; any other format is rejected. A Storage Analyzer in Dev Mode shows real disk usage (`data · disk / quota`), compression savings, and backup generation status.
-  * **Read-back verification** — every snapshot write is unpacked and compared key-by-key, string-for-string; only a verified write counts as "in sync".
-  * **OPFS-first boot** — on every launch the snapshot is read *before the app initializes* and treated as the authoritative copy: if localStorage was wiped or rolled back, data is **automatically restored from OPFS**. localStorage only takes over on devices without OPFS support or while the snapshot is recovering (the catch-up write re-mirrors and self-heals).
-  * **Triple write triggers** — debounced save hook, a 10-second fingerprint timer (djb2 content hash) that catches even direct storage edits, and a pagehide/visibility flush.
-  * **Quota safety** — if localStorage is full, values survive in an in-memory override map and still make it into the snapshot.
-  * **Transparent to the user** — Dev Mode shows a **STORAGE ENGINE** panel with a **DATA SOURCE** readout ("boot read: OPFS ✔ read first — …"), sync badge, snapshot size/seq/timestamps and a manual Re-sync button.
-* ☁️ **Cloud Sync (PIN Transfer):** Securely migrate your claimed games library, deleted item history, and total savings to another device in seconds using a 15-minute 5-digit PIN (Powered by Cloudflare Workers & highly-compressed payloads).
+* 🗜️ **OPFS-Primary Storage (plain JSON + native gzip):** The authoritative copy lives in the **Origin Private File System**, not localStorage. Six managed keys (`lootradar_claimed_v2`, `lootradar_publish_dates`, `lootradar_deleted_history`, `lootradar_feed_status_filter`, `lootradar_merged_xsrc_ids`, `lootradar_claimed`) live in `window.__DS` as **plain JSON strings** and persist to `lootradar_snapshot.bin`: a JSON envelope (`version: 2`) wrapped in **native gzip (`1f8b`)**. Values are never LZ-compressed per key. Every verified write rotates the previous main file into the one backup generation `lootradar_snapshot_v2_prev.bin`. The old v1 rescue files (`lootradar_snapshot_prev.bin`, `lootradar_snapshot_v1_keep.bin`) are **backup-only** and are deleted once, only after a healthy boot has hydrated DS from main or v2-prev; if both readable generations fail, they are left untouched. Settings and fallback data stay as plain JSON in localStorage. A Dev Mode Storage Analyzer reports real disk usage against the browser-reported **origin quota**, gzip savings, and backup status; the quota is refreshed when Dev Mode opens.
+  * **Read-back verification** — every snapshot write is unpacked from native gzip and compared key-by-key, string-for-string; only a verified write counts as "in sync".
+  * **OPFS-first boot** — boot order is `main → v2-prev → one-time localStorage migration → fresh start`. The first readable snapshot wins and is authoritative: if localStorage was wiped or rolled back, data is restored from OPFS. Only browsers without OPFS, or devices with no readable snapshot, use localStorage (then its plain values migrate forward into the new primary file). The retired v1 ladder is never a read source.
+  * **Triple write triggers** — a debounced save hook, a 10-second fingerprint timer (djb2 content hash) that catches value changes with the same length, and a pagehide/visibility flush.
+  * **Quota safety** — if localStorage is full, plain values survive in the `window.__opfsOverrides` in-memory map and are still included in the next OPFS snapshot.
+  * **Transparent to the user** — Dev Mode shows a **STORAGE ENGINE** panel with a **DATA SOURCE** readout ("boot read: OPFS ✔ …"), sync badge, primary-file size/seq/key count/timestamp, `v2-prev` status, a one-time "v1 ladder retired" marker, persisted/quota status, `DS dirty`, and a manual Re-sync button.
+* ☁️ **Cloud Sync (PIN Transfer):** Securely migrate your claimed games library, deleted item history, publish dates, and total savings to another device in seconds using a 15-minute 5-digit PIN (Powered by Cloudflare Workers). Export compresses the plain-JSON payload with `CompressionStream('gzip')` into a self-describing **`GZ1:` + base64 envelope**; import accepts `GZ1:` only and rejects any other format. Received bulk keys go through the DS/OPFS primary store with a verified flush before reload.
 * 📱 **Native App Experience & Fluid UI:** Fully installable as a PWA on iOS and Android. Features mobile-native interactions like **Pull-to-Refresh**, context-aware **Scroll-to-Top**, and desktop-optimized **Mouse Drag-to-Scroll** navigation. Wrapped in a slick glassmorphism UI with flawless Z-index sliding animations. **Every dropdown is custom-themed** — warm amber glass in light mode, neon glass in dark mode, with checkmarks, slide-in animation and keyboard navigation, replacing the browser-default pickers entirely. **Collapsible dropdown filters** on mobile save screen space while maintaining easy access. A built-in **new-version notifier** checks `version.txt` in the background and shows a tap-to-update toast, so installed PWA users always pick up fresh deploys.
 * 🌐 **International Support (10 Languages):** Fully localized in English, 简体中文, 繁體中文, Español, Français, Deutsch, Русский, 日本語, 한국어, and Português (Including dynamic translations for all charts, analytics, and delete reasons).
 * 🛡️ **Advanced Security:** Built-in Domain Lockdown and Anti-Debugger/Inspect Element blockers to prevent unauthorized scraping or cloning of the app.
 * 🌓 **Dynamic Theming:** Seamless Light and Dark mode toggling.
 * ⚡ **Lightning Fast Performance:** Highly optimized DOM rendering uses Document Fragments, **Pre-rendered Modals** (zero layout recalculation on open), **CSS Grid-based animations** with cubic-bezier easing, and decoupled CSS transitions to instantly load, filter, and render hundreds of games with zero layout thrashing or lag. **Loading spinners** during library setup provide smooth feedback.
-* 🛠️ **Hidden Developer Mode:** Tap the header title, the wallet pill, or the "Loot Analytics" title 5 times to reveal 5 tabs of debugging tools with **collapsible sections** (chevron toggle, smooth CSS Grid animation): **Data Debugging** (Storage Analyzer with a **STORAGE ENGINE panel** — sync badge, **DATA SOURCE** boot readout showing whether your data came from OPFS or localStorage, snapshot size/seq/timestamps, a **compressed-recap row** (raw data → gzip savings) and per-key descriptions, plus a **real disk-level quota bar** from `navigator.storage.estimate()` (the old ~5 MB localStorage ceiling era is over); Data Health Report; Duplicates Detector with CONVERT/MERGE orphan handling; Current Feed Order + Deleted History diagnostics), **Performance** (Render Metrics, Network Log), **Testing** (Data Simulator, Manual Refresh), **Data Management** (Comprehensive Export/Import, Clear Selective Data with clear labels), and **Error Tracking** (Error Log with stack traces). Every data table is **click-to-sortable** on any column, and the **All Tracked Apps** table shows status, normalized ID, deal date, **track date**, and **claimed date** for every entry ever seen. Perfect for troubleshooting and monitoring data flow.
+* 🛠️ **Hidden Developer Mode:** Tap the header title, the wallet pill, or the "Loot Analytics" title 5 times to reveal 5 tabs of debugging tools with **collapsible sections** (chevron toggle, smooth CSS Grid animation): **Data Debugging** (Storage Analyzer with a **STORAGE ENGINE panel** — sync badge, **DATA SOURCE** boot readout showing whether your data came from OPFS or localStorage, snapshot size/seq/timestamps, a **compressed-recap row** (raw data → native gzip savings), backup generation status (`v2-prev` only, with a one-time "v1 ladder retired" marker), and per-key descriptions, plus a **real disk-level quota bar** from `navigator.storage.estimate()` (the old ~5 MB localStorage ceiling era is over); Data Health Report; Duplicates Detector with CONVERT/MERGE orphan handling; Current Feed Order + Deleted History diagnostics), **Performance** (Render Metrics, Network Log), **Testing** (Data Simulator, Manual Refresh), **Data Management** (Comprehensive Export/Import, Clear Selective Data with clear labels), and **Error Tracking** (Error Log with stack traces). Every data table is **click-to-sortable** on any column, and the **All Tracked Apps** table shows status, normalized ID, deal date, **track date**, and **claimed date** for every entry ever seen. Perfect for troubleshooting and monitoring data flow.
 
 ---
 
@@ -171,7 +171,7 @@ The Cloud Sync feature uses a separate Worker (`cloud-sync-api.yikchun1234.worke
    - Delete these functions
 ```
 
-If you want to implement your own Cloud Sync, you'll need a key-value store (Cloudflare KV, Redis, etc.) to store the PIN data temporarily.
+If you want to implement your own Cloud Sync, you'll need a key-value store (Cloudflare KV, Redis, etc.) to store the PIN data temporarily. The current client wire format is `GZ1:` (native gzip + base64); PIN payloads from older pre-gzip builds are intentionally rejected.
 
 #### 6. Deploy Frontend
 
@@ -211,27 +211,34 @@ flowchart LR
         D --> S
     end
 
-    subgraph OPFS["💾 OPFS PRIMARY (plain JSON, gzip v2 envelope)"]
+    subgraph DS["🧠 window.__DS (managed keys, plain JSON strings)"]
         direction TB
-        SN["lootradar_snapshot.bin<br/>(read-back verified)"]
-        GEN["rotated v2_prev<br/>(only backup generation)"]
+        MK["claimed_v2 / publish_dates / deleted_history<br/>feed_status_filter / merged_xsrc_ids / claimed"]
+    end
+
+    subgraph OPFS["💾 OPFS PRIMARY (native gzip v2 envelope)"]
+        direction TB
+        SN["lootradar_snapshot.bin<br/>verified main, plain JSON inside gzip 1f8b"]
+        GEN["lootradar_snapshot_v2_prev.bin<br/>only rotated backup generation"]
         SN --- GEN
     end
 
-    subgraph LS["🗄️ localStorage (fallback, plain JSON)"]
+    subgraph LS["🗄️ localStorage (settings + fallback, plain JSON)"]
         direction TB
-        CG["✅ claimed_games"]
-        PD["📅 publish_dates"]
-        DH["🗑️ deleted_history"]
+        SET["theme / language / saved_money / sync metadata"]
+        FB["managed keys only on no-OPFS or pre-migration devices"]
     end
 
     Worker -->|"JSON data"| Frontend
-    Frontend -->|"save: debounced hook + 10s fingerprint timer + pagehide flush"| OPFS
-    OPFS -.->|"boot: read first, authoritative; restore if localStorage lost/stale"| LS
+    Frontend -->|"debounced save + 10s fingerprint + pagehide flush"| DS
+    DS -->|"verified gzip snapshot + v2-prev rotation"| OPFS
+    OPFS -.->|"boot: main → v2-prev → migrate newer localStorage"| DS
     OPFS -.->|"Cloud Sync PIN: GZ1 native gzip"| Worker
+    LS -.->|"one-time migration / no-OPFS fallback"| DS
 
     style Worker fill:#f38020,color:#fff,stroke:#333
     style Frontend fill:#38bdf8,color:#fff,stroke:#333
+    style DS fill:#0ea5e9,color:#fff,stroke:#333
     style LS fill:#22c55e,color:#fff,stroke:#333
     style OPFS fill:#8b5cf6,color:#fff,stroke:#333
 ```

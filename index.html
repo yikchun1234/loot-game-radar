@@ -4913,8 +4913,24 @@
                 const t = i18n[state.lang];
                 // Position panel below the button
                 const btnRect = btn.getBoundingClientRect();
-                panel.style.top = (btnRect.bottom + 8) + 'px';
-                panel.style.right = (window.innerWidth - btnRect.right) + 'px';
+                // 2026.12.14.8: Wrapped now lives in MAIN and pushes this trigger
+                // down. The old code always opened the fixed panel below the
+                // button, so on short viewports the last rows were offscreen.
+                // Reuse the lrDdPosition() pattern: cap the panel, flip above
+                // when there is not enough room below, clamp to the viewport.
+                const panelMaxW = 'calc(100vw - 16px)';
+                panel.style.maxWidth = panelMaxW;
+                panel.style.maxHeight = 'calc(100vh - 16px)';
+                panel.style.overflowY = 'auto';
+                const panelW = panel.offsetWidth;
+                const panelH = panel.offsetHeight;
+                let top = btnRect.bottom + 8;
+                if (btnRect.bottom + 8 + panelH > window.innerHeight - 8) top = Math.max(8, btnRect.top - panelH - 8);
+                top = Math.max(8, Math.min(top, window.innerHeight - panelH - 8));
+                let right = window.innerWidth - btnRect.right;
+                if (right + panelW > window.innerWidth - 8) right = 8;
+                panel.style.top = top + 'px';
+                panel.style.right = Math.max(8, right) + 'px';
                 // Set i18n labels
                 panel.querySelector('.ff-title').textContent = t.feedFilters || 'Feed Filters';
                 const statusTitleEl = panel.querySelector('.ff-status-title');
@@ -15141,7 +15157,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.14.7';
+        window.BUILD_VERSION = '2026.12.14.8';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

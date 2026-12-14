@@ -290,7 +290,7 @@
         .lr-dd-btn .lr-dd-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lr-dd-panel {
             position: fixed; z-index: 4000; box-sizing: border-box;
-            max-height: 288px; overflow-y: auto; overscroll-behavior: contain;
+            max-height: 288px; overflow: hidden auto; overscroll-behavior: contain;
             padding: 6px; border-radius: 16px;
             background: rgba(255, 253, 247, 0.96);
             -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -309,7 +309,7 @@
         .lr-dd-opt {
             display: flex; align-items: center; gap: 8px; width: 100%;
             padding: 10px 12px; border-radius: 12px; cursor: pointer;
-            font-size: 13px; font-weight: 700; line-height: 1.25;
+            font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap;
             color: #3f3a36; background: transparent; border: 0; text-align: left;
             transition: background 0.12s ease, color 0.12s ease;
         }
@@ -4142,11 +4142,19 @@
         function lrDdPosition(panel, btn) {
             const r = btn.getBoundingClientRect();
             const panelH = panel.offsetHeight;
+            // 2026.12.14.3: panel may be WIDER than its trigger (e.g. "Lifetime"
+            // plus checkmark). Shrink-to-fit the real option content, never
+            // inherit the narrow button width — that caused a horizontal bar.
+            panel.style.width = 'auto';
+            panel.style.minWidth = r.width + 'px';
+            panel.style.maxWidth = 'calc(100vw - 16px)';
+            const panelW = panel.offsetWidth;
             let top = r.bottom + 6;
             if (top + panelH > window.innerHeight - 8) top = Math.max(8, r.top - panelH - 6);
+            let left = r.left;
+            if (left + panelW > window.innerWidth - 8) left = Math.max(8, window.innerWidth - panelW - 8);
             panel.style.top = top + 'px';
-            panel.style.left = r.left + 'px';
-            panel.style.width = r.width + 'px';
+            panel.style.left = left + 'px';
         }
 
         function lrDdClose() {
@@ -15119,7 +15127,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.14.2';
+        window.BUILD_VERSION = '2026.12.14.3';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

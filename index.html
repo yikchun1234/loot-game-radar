@@ -98,7 +98,6 @@
     
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     
     <style>
@@ -2263,14 +2262,13 @@
         Object.assign(i18n.ko, { tourSettingsPlatformTitle: '플랫폼 스위치', tourSettingsPlatformBody: '끄면 해당 탭과 게임이 피드에서 숨겨집니다.', tourFeedTabsTitle: '플랫폼 탭', tourFeedTabsBody: '탭을 누르면 해당 플랫폼만 표시됩니다. All은 모든 혜택을 보여줍니다.', tourFeedFilterTitle: '피드 필터', tourFeedFilterBody: '수령 상태나 곧 종료 여부로 필터링합니다. 선택은 다음 실행에도 기억할 수 있습니다.', tourFeedSelectTitle: 'Select와 길게 누르기', tourFeedSelectBody: 'Select는 여러 상태를 한 번에 바꾸고, 길게 누르기는 한 장만 바꿉니다. 받은 게임은 라이브러리로 저장됩니다.', tourLibraryFilterTitle: '라이브러리 필터', tourLibraryFilterBody: '여기서 검색, 상태 필터, 정렬, 그리드/목록 보기 전환을 할 수 있습니다.', tourLibraryDisplayTitle: '게시 영역', tourLibraryDisplayBody: '받은 게임은 이 그리드에 표시됩니다. 개수와 절약액은 자동으로 갱신됩니다.', tourFeedStatusTitle: '게임 상태 변경', tourFeedStatusBody: '카드의 연필 버튼이 상태 선택을 엽니다. 이 데모 카드에서 눌러 보세요. 안내 중에는 아무것도 저장되지 않습니다.', tourFeedClaimTitle: '수령 후', tourFeedClaimBody: '수령하면 확인 카드가 열립니다. 라이브러리에 보관하거나 상태를 바꿀 수 있습니다. [[이 데모 팝업은 다음을 누르면 사라집니다.]]', tourDemoBadge: '데모', tourDemoTitle: '픽셀 가든', tourDemoDesc: '이 안내 전용 데모 게임.', tourDemoNote: '데모 전용 — 아무것도 저장되지 않습니다.', tourDemoClaimMsg: '수령 완료! 다음 처리를 선택하세요.', tourFeedClaimStatusTitle: '수령 후 상태 변경', tourFeedClaimStatusBody: '아니요, 상태 변경을 누르면 수령 직후 같은 선택지가 열립니다. 사유를 고르세요. [[이 데모 화면은 다음을 누르면 닫힙니다.]]' });
         Object.assign(i18n.pt, { tourSettingsPlatformTitle: 'Interruptores de plataforma', tourSettingsPlatformBody: 'Desative uma plataforma para ocultar sua aba e seus jogos do feed.', tourFeedTabsTitle: 'Abas de plataforma', tourFeedTabsBody: 'Toque numa aba para ver só essa plataforma. All mostra todas as ofertas.', tourFeedFilterTitle: 'Filtros do feed', tourFeedFilterBody: 'Filtre por estado de resgate ou por expiração próxima. A escolha pode ficar guardada.', tourFeedSelectTitle: 'Selecionar e toque longo', tourFeedSelectBody: 'Select muda vários estados; toque longo muda apenas um cartão. Jogos resgatados vão para a biblioteca.', tourLibraryFilterTitle: 'Filtros da biblioteca', tourLibraryFilterBody: 'Pesquise, filtre por estado, ordene ou alterne entre grelha e lista aqui.', tourLibraryDisplayTitle: 'Área de jogos', tourLibraryDisplayBody: 'Seus jogos resgatados ficam nesta grelha. Total e poupança atualizam-se sozinhos.', tourFeedStatusTitle: 'Alterar o estado de um jogo', tourFeedStatusBody: 'O lápis num cartão abre as opções de estado. Experimente neste cartão de demonstração — nada é guardado durante o guia.', tourFeedClaimTitle: 'Depois de resgatar', tourFeedClaimBody: 'O resgate abre um cartão de confirmação. Mantenha o jogo na biblioteca ou altere o estado. [[Este popup de demonstração desaparece com Próximo.]]', tourDemoBadge: 'DEMO', tourDemoTitle: 'Jardim de pixels', tourDemoDesc: 'Jogo de demonstração apenas para este guia.', tourDemoNote: 'Apenas demonstração — nada será guardado.', tourDemoClaimMsg: 'Resgatado! Escolha o que fazer agora.', tourFeedClaimStatusTitle: 'Alterar estado após resgate', tourFeedClaimStatusBody: 'Não, alterar estado abre estas mesmas opções logo após o resgate. Escolha um motivo; [[este ecrã de demonstração fecha com Próximo.]]' });
 
-        // --- DATA STORE (2026.11.19.1: OPFS PRIMARY ERA — LZ-String retired for storage) ---
-        // The keys that used to be LZ-compressed into localStorage now live in the
-        // in-memory DS map, persisted (PLAIN JSON, zero compression) into the OPFS
-        // snapshot file — which IS the primary store since this release. The old
+        // --- DATA STORE (2026.12.14.9 B.2: OPFS PRIMARY, gzip-only era) ---
+        // The bulk keys that used to live in localStorage now live in the
+        // in-memory DS map, persisted (PLAIN JSON, zero per-key compression) into
+        // the OPFS snapshot file — which IS the primary store. The old
         // ~5 MB localStorage ceiling is gone; quota is disk-level (navigator.storage).
-        // Settings keys (theme/lang/saved_money/…) were never LZ-compressed and
-        // stay in localStorage untouched. loadSafeStorage/saveSafeStorage keep
-        // their exact signatures — the 60+ call sites did not change.
+        // Settings keys (theme/lang/saved_money/…) stay in localStorage untouched.
+        // loadSafeStorage/saveSafeStorage keep their exact signatures — call sites did not change.
         const DS_MANAGED_KEYS = [
             'lootradar_claimed_v2', 'lootradar_publish_dates', 'lootradar_deleted_history',
             'lootradar_feed_status_filter', 'lootradar_merged_xsrc_ids', 'lootradar_claimed'
@@ -2299,14 +2297,11 @@
             if (typeof s !== 'string') return undefined;
             try { return JSON.parse(s); } catch (e) { return undefined; }
         };
-        // Decode ANY era's value (plain JSON, LZ-UTF16 legacy, legacy plain strings
-        // like 'true') into a plaintext JSON string the DS can hold. null = junk.
+        // Decode a legacy plaintext value into a JSON string the DS can hold.
+        // 2026.12.14.9 B.2: LZ-string retired; plain JSON and JSON scalars only.
         function dsPlaintext(raw) {
             if (typeof raw !== 'string' || raw === '') return null;
             if (raw.startsWith('{') || raw.startsWith('[')) return raw; // already plain
-            let v = null;
-            try { const d = LZString.decompressFromUTF16(raw); if (d) { JSON.parse(d); v = d; } } catch (e) { v = null; }
-            if (v !== null) return v;
             try { return JSON.stringify(JSON.parse(raw)); } catch (e) {} // 'true'/'123' scalar legacy values
             return null;
         }
@@ -2326,24 +2321,10 @@
                 raw = window.__opfsOverrides[key];
             }
             if (!raw) return null;
-            // If it starts with { or [, it MIGHT be an old plain-text backup —
-            // but LZ-compressed data can also start with those characters, so a
-            // plain-JSON parse failure must fall through to decompression
-            // instead of giving up (2026.09.02.2 hardening).
-            if (raw.startsWith('{') || raw.startsWith('[')) {
-                try { return JSON.parse(raw); } catch (e) { /* fall through to LZ */ }
-            }
+            // 2026.12.14.9 B.2: plain JSON only. A parse failure is real
+            // corruption now, not a cue to try a retired decoder.
             try {
-                const decompressed = LZString.decompressFromUTF16(raw);
-                if (!decompressed) {
-                    // 2026.09.02.4: decompression failed. NOTE: the old code
-                    // did JSON.parse(LZString.decompressFromUTF16(raw)) — and
-                    // JSON.parse(null) returns null WITHOUT throwing, so this
-                    // failure mode was completely invisible (no log, no error).
-                    window.logError('Storage decompress failed [' + key + ']: ' + raw.length + ' chars unreadable', 'storage');
-                    return null;
-                }
-                return JSON.parse(decompressed);
+                return JSON.parse(raw);
             } catch (e) {
                 console.error("Storage parse error:", e);
                 window.logError('Storage parse failed [' + key + ']: ' + (e && e.message ? e.message : e), 'storage');
@@ -2379,20 +2360,15 @@
         // for six weeks. This release executes the pre-announced plan: the snapshot
         // file IS the primary data store. Managed keys (see DS_MANAGED_KEYS) live
         // in window.__DS (plain JSON strings) and persist to the verified OPFS
-        // file; localStorage keeps only settings keys (never LZ-compressed anyway).
-        //   • 2026.11.19.2 PHASE B.1: the ENVELOPE is now native gzip (v2),
-        //     files self-describe by magic bytes. *_prev.bin + *_v1_keep.bin
-        //     are FROZEN untouched v1 originals = the rollback ladder: revert
-        //     this deploy and the older build falls through its chain to them
-        //     and auto-restores everything. lz-string stays bundled until B.2.
-        //     (The pre-B.1 statement "file format unchanged (magic v1)" held
-        //     only for the Phase A era; the ladder files keep it true.)
+        // file; localStorage keeps only settings keys (plain JSON by construction).
+        //   • 2026.11.19.2 PHASE B.1: the ENVELOPE is native gzip (v2); files
+        //     self-describe by magic bytes. 2026.12.14.9 B.2 removes the frozen
+        //     v1 ladder: one rotated v2-prev generation is the only backup.
         //   • values in the file stay PLAIN JSON inside the container (zero
         //     per-key LZ storage encoding);
-        //   • every write stays READ-BACK VERIFIED (string-for-string), plus a
-        //     one-shot *_v1_keep.bin leave-good-era copy + *_prev.bin generation
-        //     rotation so a torn/poisoned main file can never strand the user;
-        //   • boot (initStorageLayer): snapshot → prev → localStorage migration →
+        //   • every write stays READ-BACK VERIFIED (string-for-string), with
+        //     v2-prev rotation so a torn/poisoned main file can never strand the user;
+        //   • boot (initStorageLayer): snapshot → v2-prev → localStorage migration →
         //     fresh; failures fall back to plaintext localStorage, boot survives
         //     even if OPFS hangs outright (6 s boot timeout).
         //   • navigator.storage.persist() is requested at boot; Dev Mode shows
@@ -2407,22 +2383,18 @@
             // actually trusted, and why (surfaced in Dev Mode DATA SOURCE).
             bootSource: null, bootReason: '',
             // 2026.11.19.1 primary-era fields
-            keepSaved: false,      // *_v1_keep.bin already written (one-shot)
             prevBytes: null,       // last-known-good main file bytes (for rotation)
             prevFile: null,        // null = untried, true = written, false = failed
+            legacyLadderRemoved: 0, // 2026.12.14.9 B.2: frozen v1 files deleted this boot
             persisted: null,       // navigator.storage.persist() result this boot
             quotaBytes: 0, usageBytes: 0
         };
         const OPFS_SNAPSHOT_FILE = 'lootradar_snapshot.bin';
-        const OPFS_KEEP_FILE = 'lootradar_snapshot_v1_keep.bin';
-        const OPFS_PREV_FILE = 'lootradar_snapshot_prev.bin';
-        // 2026.11.19.2 PHASE B.1: the gzip era rotates its backup into a NEW
-        // file. prev.bin + keep.bin are NEVER written again — they stay as the
-        // untouched v1 (LZ-container) originals that form the ROLLBACK LADDER:
-        // if this build is ever reverted, the older build cannot read the gzip
-        // main file, falls through its own chain, and auto-restores the whole
-        // library from the frozen v1 prev/keep. lz-string stays bundled until
-        // Phase B.2 (which deletes it after days of proven stability).
+        // 2026.12.14.9 B.2: the frozen v1 ladder is retired. It stays listed
+        // only so a healthy boot can delete those two backup files once.
+        const OPFS_LEGACY_LADDER = ['lootradar_snapshot_prev.bin', 'lootradar_snapshot_v1_keep.bin'];
+        // 2026.11.19.2 PHASE B.1: the gzip era rotates its backup into this
+        // file. v2-prev stays active: one verified generation behind main.
         const OPFS_V2PREV_FILE = 'lootradar_snapshot_v2_prev.bin';
         const OPFS_SEQ_KEY = 'lootradar_opfs_seq';
         const OPFS_RESTORE_GUARD = 'lootradar_opfs_restored';
@@ -2479,12 +2451,9 @@
         }
 
         // --- 2026.11.19.2 PHASE B.1 native gzip container helpers ---
-        // Files are SELF-DESCRIBING: first bytes 1f 8b = gzip (v2 envelope),
-        // anything else = legacy LZ-string envelope (v1). No format flag to
-        // trust, no false positives in practice (an LZ-packed UTF16 payload
-        // essentially never starts with the gzip magic; and even if it did,
-        // the gunzip would fail and the buffer is simply reported corrupt —
-        // the boot chain just moves to the next generation file).
+        // 2026.12.14.9 B.2: gzip is the ONLY envelope. The magic check still
+        // rejects torn/foreign bytes cleanly; boot moves to v2-prev, never to
+        // a retired LZ ladder.
         function opfsLooksGzip(buf) {
             return !!buf && buf.length > 2 && buf[0] === 0x1f && buf[1] === 0x8b;
         }
@@ -2498,14 +2467,14 @@
             const stream = new Blob([buf]).stream().pipeThrough(ds);
             return await new Response(stream).text();
         }
-        // Pack the snapshot envelope. Every browser with OPFS has
-        // CompressionStream (Chrome 80+/Safari 16.4+/Firefox 113+); the LZ
-        // fallback only exists so a weird engine keeps working, never dies.
+        // Pack the snapshot envelope. B.2 (2026.12.14.9) is native-gzip only;
+        // no LZ fallback. If streams are missing the write fails cleanly and
+        // localStorage stays authoritative — no half-format file is produced.
         async function opfsPackEnvelope(payloadJson) {
-            if (typeof CompressionStream === 'function' && typeof DecompressionStream === 'function') {
-                try { return await opfsGzipBytes(payloadJson); } catch (e) {}
+            if (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function') {
+                throw new Error('gzip streams unavailable');
             }
-            return LZString.compressToUint8Array(payloadJson);
+            return await opfsGzipBytes(payloadJson);
         }
 
         // djb2 content hash — the fingerprint must notice value CHANGES that
@@ -2565,39 +2534,13 @@
                 const seq = st.seq + 1;
                 const payload = JSON.stringify({
                     magic: 'lootradar-opfs-snapshot',
-                    version: 2, // 2026.11.19.2 B.1: gzip container, plain values. v1 readers choke safely (garbage → treated corrupt → fall through).
+                    version: 2, // 2026.11.19.2 B.1 gzip container, plain values. B.2: only gzip readers remain.
                     seq: seq,
                     savedAt: new Date().toISOString(),
                     appVersion: window.BUILD_VERSION || '',
                     keys: keys
                 });
                 const bytes = await opfsPackEnvelope(payload);
-                // ONE-TIME LEAVE-GOOD-ERA-FILE: before the FIRST write of the
-                // OPFS-primary era, copy the old dual-write snapshot (values still
-                // LZ-compressed = the exact pre-migration bytes) to *_v1_keep.bin.
-                // The rollback-drill and disaster restore read this file. "One-time"
-                // is decided by the FILE'S EXISTENCE, not a per-session flag — a
-                // reboot after the era copy exists must never overwrite it.
-                if (!st.keepSaved) {
-                    try {
-                        try { await st.dir.getFileHandle(OPFS_KEEP_FILE); st.keepSaved = true; }
-                        catch (noKeep) {
-                            let ob = null;
-                            try {
-                                const oh = await st.dir.getFileHandle(OPFS_SNAPSHOT_FILE);
-                                const of = await oh.getFile();
-                                ob = new Uint8Array(await of.arrayBuffer());
-                            } catch (noMain) { /* fresh install — nothing to keep */ }
-                            if (ob && ob.length > 0) {
-                                const kh = await st.dir.getFileHandle(OPFS_KEEP_FILE, { create: true });
-                                const kw = await kh.createWritable();
-                                await kw.write(ob);
-                                await kw.close();
-                            }
-                            st.keepSaved = true;
-                        }
-                    } catch (e) { /* keep-file probe failed — retry next write */ }
-                }
                 let back = null, parsed = null;
                 for (let attempt = 0; attempt < 2; attempt++) {
                     const fh = await st.dir.getFileHandle(OPFS_SNAPSHOT_FILE, { create: true });
@@ -2612,13 +2555,11 @@
                     const rh = await st.dir.getFileHandle(OPFS_SNAPSHOT_FILE);
                     const rf = await rh.getFile();
                     back = new Uint8Array(await rf.arrayBuffer());
-                    // Format-aware verify: gunzip our own v2 bytes, or LZ-decode
-                    // the legacy fallback bytes — the comparison stays strict.
-                    // A torn/garbage buffer must land in the RETRY path below,
-                    // never throw past the attempt loop (gunzip is stricter than
-                    // the old LZ decoder, which happily returned garbage).
+                    // Format-aware verify: gunzip our own v2 bytes. B.2 removed
+                    // the LZ reader, so a torn/garbage buffer lands in the RETRY
+                    // path below instead of decoding into silent garbage.
                     let json = null;
-                    try { json = opfsLooksGzip(back) ? await opfsGunzipText(back) : LZString.decompressFromUint8Array(back); } catch (e) { json = null; }
+                    try { if (!opfsLooksGzip(back)) throw new Error('not gzip'); json = await opfsGunzipText(back); } catch (e) { json = null; }
                     try { parsed = json ? JSON.parse(json) : null; } catch (e) { parsed = null; }
                     if (parsed && parsed.magic === 'lootradar-opfs-snapshot' && parsed.seq === seq && parsed.keys) {
                         const wantNames = Object.keys(keys);
@@ -2637,11 +2578,9 @@
                     if (attempt === 0) continue;
                     throw new Error('read-back failed (bad payload)');
                 }
-                // 2026.11.19.1 PREV GENERATION → 2026.11.19.2 B.1: rotation now
-                // targets the v2-era file. *_prev.bin and *_v1_keep.bin are FROZEN
-                // v1 originals — the rollback ladder for older builds that cannot
-                // read gzip. Rotated on every verified write so v2prev is always
-                // one generation behind main.
+                // 2026.11.19.2 B.1 → 2026.12.14.9 B.2: rotation targets only
+                // v2-prev now. Rotated on every verified write so v2prev is
+                // always one generation behind main.
                 if (back && st.prevBytes) {
                     try {
                         const ph = await st.dir.getFileHandle(OPFS_V2PREV_FILE, { create: true });
@@ -2750,34 +2689,23 @@
             }
         }
 
-        // --- 2026.11.19.1 DS helpers (OPFS-primary boot) ---
-        function opfsDecodeSnap(buf) {
+        // --- 2026.12.14.9 B.2 DS helpers (OPFS-primary boot) ---
+        // Only gzip envelopes remain. A non-gzip file is unreadable on purpose;
+        // boot falls through to the rotated v2-prev generation, never to a
+        // retired LZ ladder.
+        async function opfsDecodeSnapAny(buf) {
+            if (!opfsLooksGzip(buf)) return null;
             try {
-                const json = LZString.decompressFromUint8Array(buf);
+                const json = await opfsGunzipText(buf);
                 const parsed = json ? JSON.parse(json) : null;
                 if (parsed && parsed.magic === 'lootradar-opfs-snapshot' && parsed.keys && typeof parsed.seq === 'number') return { snap: parsed, bytes: buf };
             } catch (e) {}
             return null;
         }
-        // 2026.11.19.2 B.1: the boot chain's format-aware decode. gzip bytes go
-        // through native gunzip; everything else (the frozen v1 ladder files,
-        // legacy-era mains) goes through the retained lz-string reader.
-        async function opfsDecodeSnapAny(buf) {
-            if (opfsLooksGzip(buf)) {
-                try {
-                    const json = await opfsGunzipText(buf);
-                    const parsed = json ? JSON.parse(json) : null;
-                    if (parsed && parsed.magic === 'lootradar-opfs-snapshot' && parsed.keys && typeof parsed.seq === 'number') return { snap: parsed, bytes: buf };
-                } catch (e) {}
-                return null;
-            }
-            return opfsDecodeSnap(buf);
-        }
-        // Fill the DS map from a snapshot's keys. 2026.11.19.1: values are
-        // NORMALIZED to plaintext — the first boot on an old dual-era snapshot
-        // carries LZ-compressed strings, and the DS read path expects plain JSON.
+        // Fill the DS map from a snapshot's keys. Values are NORMALIZED to
+        // plaintext — legacy plaintext scalars still need JSON-string wrapping.
         // Normalization marks DS dirty so the 10 s verifier rewrites the primary
-        // file in the new plaintext form even when the user changes nothing.
+        // file in the canonical form even when the user changes nothing.
         function dsHydrateFromSnap(snap) {
             const ds = window.__DS;
             let normalized = 0;
@@ -2795,8 +2723,8 @@
             ds.fromSnap = true;
             if (normalized) ds.dirty = true;
         }
-        // ONE-TIME MIGRATION (LZ era → OPFS era): decode every managed key out of
-        // localStorage (LZ or plain), hold plaintext in DS, delete the ls copies.
+        // ONE-TIME MIGRATION (legacy plaintext → OPFS era): hold every managed
+        // key out of localStorage in the DS, delete the ls copies.
         // Unreadable values are LEFT in localStorage (never destroyed) and logged.
         function dsMigrateFromLocalStorage() {
             const ds = window.__DS;
@@ -2841,8 +2769,8 @@
             if (applied) { window.__DS.dirty = true; window.__DS.mergedLeftovers = applied; }
             return applied;
         }
-        // No-OPFS browser: still leave the LZ era behind — rewrite managed keys in
-        // localStorage as PLAINTEXT (loadSafeStorage reads plain natively).
+        // No-OPFS browser: still normalize legacy values — managed keys stay
+        // PLAINTEXT in localStorage (loadSafeStorage reads plain natively).
         function dsPlainMigrateToLocal() {
             DS_MANAGED_KEYS.forEach(function (k) {
                 let raw = null;
@@ -2876,6 +2804,21 @@
             } catch (e) {}
         }
 
+        // 2026.12.14.9 B.2: delete ONLY the two frozen v1 BACKUP files.
+        // main + v2-prev are never touched. Caller runs this only after a
+        // clean boot off main/v2-prev; if neither reads, the ladder is left
+        // in place so a damaged device keeps its last rescue path.
+        async function opfsRetireLegacyLadder() {
+            const st = window.__opfs;
+            if (!st.supported || !st.dir || !st.active || typeof st.dir.removeEntry !== 'function') return 0;
+            if (!window.__DS || !window.__DS.ready) return 0; // never retire before hydration succeeded
+            let removed = 0;
+            for (let i = 0; i < OPFS_LEGACY_LADDER.length; i++) {
+                try { await st.dir.removeEntry(OPFS_LEGACY_LADDER[i]); removed++; } catch (e) {}
+            }
+            return removed;
+        }
+
         async function initStorageLayer() {
             const st = window.__opfs;
             const ds = window.__DS;
@@ -2884,7 +2827,7 @@
                 st.mode = 'localstorage';
                 st.lastError = 'OPFS not supported by this browser';
                 st.bootSource = 'localstorage';
-                st.bootReason = 'OPFS unsupported — plaintext localStorage fallback (LZ still retired)';
+                st.bootReason = 'OPFS unsupported — plaintext localStorage fallback (gzip-only era)';
                 try { dsPlainMigrateToLocal(); } catch (e) {}
                 requestOpfsPersist(); // estimate()/persisted() still work without OPFS
                 return;
@@ -2894,11 +2837,11 @@
             requestOpfsPersist();
             try { st.seq = parseInt(localStorage.getItem(OPFS_SEQ_KEY) || '0', 10) || 0; } catch (e) { st.seq = 0; }
             try { st.lastRestoreAt = localStorage.getItem(OPFS_LAST_RESTORE_KEY) || null; } catch (e) {}
-            // Read main snapshot; if missing/corrupt try the v2-prev generation;
-            // then the FROZEN v1 ladder (prev.bin → keep.bin) so this build can
-            // still boot on devices mid-experiment. Format-aware decode (B.1).
+            // Read main snapshot; if missing/corrupt try the rotated v2-prev
+            // generation. 2026.12.14.9 B.2: the frozen v1 ladder is no longer
+            // a read candidate — it is deleted after a healthy boot instead.
             let decoded = null, usedFile = null;
-            const files = [[OPFS_SNAPSHOT_FILE, 'main'], [OPFS_V2PREV_FILE, 'v2-prev'], [OPFS_PREV_FILE, 'prev'], [OPFS_KEEP_FILE, 'keep']];
+            const files = [[OPFS_SNAPSHOT_FILE, 'main'], [OPFS_V2PREV_FILE, 'v2-prev']];
             for (let fi = 0; fi < files.length; fi++) {
                 try {
                     const fh = await st.dir.getFileHandle(files[fi][0]);
@@ -2917,7 +2860,6 @@
                 st.snapSavedAt = decoded.snap.savedAt || null;
                 st.snapKeys = Object.keys(decoded.snap.keys).length;
                 st.prevBytes = (usedFile === 'main') ? decoded.bytes : null; // rotate from real main only
-                if (usedFile === 'keep') st.keepSaved = true; // era file proven present
                 const applied = dsApplyManagedLeftovers();
                 // Clean boot (main file, nothing normalized, no leftovers merged):
                 // adopt the fingerprint of exactly what collect() would store now,
@@ -2937,6 +2879,9 @@
                     st.bootReason = 'OPFS primary store (seq ' + decoded.snap.seq + ') hydrated' + (applied ? ' + ' + applied + ' newer localStorage key(s) merged' : '');
                     try { localStorage.removeItem(OPFS_FELLBACK_KEY); } catch (e) {}
                 }
+                // B.2: healthy v2 boot → retire the frozen v1 BACKUP files.
+                // User data stays in main + v2-prev; only backups are removed.
+                try { st.legacyLadderRemoved = await opfsRetireLegacyLadder(); } catch (e) {}
                 opfsStartAutoSync();
                 // Re-write immediately when we booted from a side generation or
                 // merged leftovers — main must catch up (verified, rotates prev).
@@ -2946,8 +2891,8 @@
             // No readable snapshot at all.
             try { sessionStorage.removeItem(OPFS_RESTORE_GUARD); } catch (e) {}
             if (lsHasData) {
-                // FIRST BOOT OF THE OPFS ERA on this device: migrate LZ/localStorage
-                // data forward, then write the brand-new primary file.
+                // FIRST BOOT OF THE OPFS ERA on this device: migrate legacy
+                // localStorage data forward, then write the brand-new primary file.
                 const n = dsMigrateFromLocalStorage();
                 ds.ready = true;
                 st.bootSource = 'opfs';
@@ -3012,7 +2957,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] font-mono text-gray-500 dark:text-gray-400">
                         <span>Primary file: ${snapStr}</span>
                         <span>Verified flush: ${st.lastWriteAt ? new Date(st.lastWriteAt).toLocaleString() : '—'}</span>
-                        <span>Backup generations: ${st.prevFile === false ? 'v2-prev FAILED' : (st.prevFile === true ? 'v2-prev ✔' : 'v2-prev (pending)')}${st.keepSaved ? ' · v1-ladder ✔ frozen' : ' · v1-ladder —'}</span>
+                        <span>Backup generations: ${st.prevFile === false ? 'v2-prev FAILED' : (st.prevFile === true ? 'v2-prev ✔' : 'v2-prev (pending)')}${st.legacyLadderRemoved ? ' · v1 ladder retired' : ''}</span>
                         <span>Persisted: ${persistStr}</span>
                         <span>Last legacy restore: ${restoreStr}</span>
                         <span>DS dirty: ${window.__DS && window.__DS.dirty ? 'YES (awaiting verified flush)' : 'no'}</span>
@@ -4362,22 +4307,15 @@
                 }
         
                 // 3. Compress and Send to your existing Worker.
-                // 2026.11.19.2 B.1: wire stays COMPRESSED (user rule: data must
-                // not blow up the store) but moves to native gzip with a
-                // self-describing 'GZ1:' prefix; browsers without
-                // CompressionStream keep the legacy LZ wire. Import accepts
-                // BOTH formats, so no PIN is ever stranded into garbage.
+                // 2026.12.14.9 B.2: wire stays COMPRESSED and is GZ1-only.
+                // No legacy LZ branch: old PINs from pre-gzip builds are
+                // rejected cleanly instead of silently decoding garbage.
                 let compressed;
-                if (typeof CompressionStream === 'function') {
-                    try {
-                        const gzBytes = await opfsGzipBytes(jsonStr);
-                        let binStr = '';
-                        for (let bi = 0; bi < gzBytes.length; bi += 1024) binStr += String.fromCharCode.apply(null, gzBytes.subarray(bi, bi + 1024));
-                        compressed = 'GZ1:' + btoa(binStr);
-                    } catch (e) { compressed = LZString.compressToEncodedURIComponent(jsonStr); }
-                } else {
-                    compressed = LZString.compressToEncodedURIComponent(jsonStr);
-                }
+                if (typeof CompressionStream !== 'function') throw new Error('Compression not supported in this browser');
+                const gzBytes = await opfsGzipBytes(jsonStr);
+                let binStr = '';
+                for (let bi = 0; bi < gzBytes.length; bi += 1024) binStr += String.fromCharCode.apply(null, gzBytes.subarray(bi, bi + 1024));
+                compressed = 'GZ1:' + btoa(binStr);
                 const response = await fetch('https://cloud-sync-api.yikchun1234.workers.dev/api/export?app=loot', {
                     method: 'POST',
                     body: compressed
@@ -4424,8 +4362,8 @@
                     }
             
                     const payloadStr = await response.text();
-                    // B.1: 'GZ1:' native-gzip wire, else the legacy LZ-URI wire.
-                    // Wrong format never crashes — it just yields null below.
+                    // 2026.12.14.9 B.2: GZ1-only wire. Any other prefix is
+                    // rejected as 'Data corrupted' — no retired LZ decoder.
                     let jsonStr = null;
                     if (payloadStr.indexOf('GZ1:') === 0) {
                         try {
@@ -4434,8 +4372,6 @@
                             for (let bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
                             if (typeof DecompressionStream === 'function') jsonStr = await opfsGunzipText(bytes);
                         } catch (e) {}
-                    } else {
-                        try { jsonStr = LZString.decompressFromEncodedURIComponent(payloadStr); } catch (e) {}
                     }
                     if (!jsonStr) throw new Error('Data corrupted');
             
@@ -11417,7 +11353,7 @@
                 const savedPct = saved > 0 ? Math.round((saved / dataBytes) * 100) : 0;
                 snapRecapHtml = `
                     <div class="text-[10px] text-gray-400 mt-1 italic">
-                        stored compressed: ${totalStr} data → <b class="text-green-600 dark:text-green-400">${fmtB(st.snapBytes)} ${st.snapGzip ? 'gzip' : 'LZ envelope'}</b>${saved > 0 ? ' · ' + savedPct + '% smaller (saves ' + fmtB(saved) + ')' : ''} — the disk row also holds backup generations + offline cache
+                        stored compressed: ${totalStr} data → <b class="text-green-600 dark:text-green-400">${fmtB(st.snapBytes)} gzip</b>${saved > 0 ? ' · ' + savedPct + '% smaller (saves ' + fmtB(saved) + ')' : ''} — the disk row also holds backup generations + offline cache
                     </div>`;
             }
             rows += `
@@ -11627,7 +11563,8 @@
                 if (raw.startsWith('{') || raw.startsWith('[')) {
                     try { return JSON.parse(raw); } catch (e) { /* fall through to LZ */ }
                 }
-                try { return JSON.parse(LZString.decompressFromUTF16(raw)); } catch (e) { return null; }
+                // 2026.12.14.9 B.2: plain JSON only. LZ read-compat is gone.
+                try { return JSON.parse(raw); } catch (e) { return null; }
             };
 
             const data = {
@@ -15157,7 +15094,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.14.8';
+        window.BUILD_VERSION = '2026.12.14.9';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

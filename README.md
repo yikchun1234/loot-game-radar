@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare">
   <img src="https://img.shields.io/badge/Workers-API-orange?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
   <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/License-PolyForm_NC_1.0.0-yellow.svg?style=for-the-badge" alt="License: PolyForm Noncommercial 1.0.0">
 
   <br><br>
 
@@ -185,8 +185,8 @@ You can host `index.html` on:
 
 ### 📄 License & Usage
 
-* **Non-Commercial Use Only:** This project is strictly for personal, educational, and non-commercial use. You may not use this application, its source code, or its scraping logic for any business, commercial, or monetized purposes.
-* **Forks & Attribution:** You are welcome to fork, modify, and experiment with this code for your own personal projects! However, if you share your forked version, **you must provide proper citation** to the original author (Amos) and include a direct link back to this repository.
+* **Non-Commercial Use Only:** This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not permitted.
+* **Forks & Attribution:** You may fork and modify this code for permitted non-commercial purposes. Keep the license terms and the `Required Notice` in any copy; credit to the original author (Amos) with a direct link back to this repository is appreciated.
 
 ---
 

@@ -923,11 +923,24 @@
                 <h3 id="wrapped-modal-title" class="text-lg font-display font-black dark:text-white flex items-center gap-2">
                     <i class="ph-fill ph-sparkle" style="color:#f59e0b;"></i> Loot Wrapped
                 </h3>
-                <button onclick="closeWrappedModal()" class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-transform active:scale-90">
-                    <i class="ph-bold ph-x"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button id="wrapped-sound-btn" onclick="toggleWrappedSound()" aria-pressed="false" title="Turn sound on" class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-transform active:scale-90">
+                        <i id="wrapped-sound-icon" class="ph-bold ph-speaker-x"></i>
+                    </button>
+                    <button onclick="closeWrappedModal()" class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-transform active:scale-90">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
             </div>
-            <div id="wrapped-canvas-wrap" class="flex justify-center"></div>
+            <div id="wrapped-canvas-wrap" class="flex justify-center" style="touch-action:pan-y;"></div>
+            <div id="wrapped-carousel" class="flex items-center justify-between gap-3 mt-3">
+                <button onclick="wrappedSlideBy(-1)" aria-label="Previous card" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-light-surface dark:bg-gray-800 border border-light-border dark:border-gray-700 text-[#4a2c15] dark:text-white transition active:scale-90"><i class="ph-bold ph-caret-left"></i></button>
+                <div class="flex flex-col items-center gap-1">
+                    <div id="wrapped-dots" class="flex items-center gap-2"></div>
+                    <div id="wrapped-slide-label" class="text-[11px] font-bold text-gray-500 dark:text-gray-400">1 / 4</div>
+                </div>
+                <button onclick="wrappedSlideBy(1)" aria-label="Next card" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-light-surface dark:bg-gray-800 border border-light-border dark:border-gray-700 text-[#4a2c15] dark:text-white transition active:scale-90"><i class="ph-bold ph-caret-right"></i></button>
+            </div>
             <div class="flex gap-2 mt-4">
                 <button id="wrapped-dl-btn" onclick="downloadWrappedCard()" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition active:scale-95 shadow-md flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#f59e0b,#e11d48);">
                     <i class="ph-bold ph-download-simple"></i> <span id="wrapped-dl-label">Download PNG</span>
@@ -2175,6 +2188,17 @@
         Object.assign(i18n.ja, { wrappedLifetime: "全期間", wSince: "開始" });
         Object.assign(i18n.ko, { wrappedLifetime: "전체 기간", wSince: "시작" });
         Object.assign(i18n.pt, { wrappedLifetime: "Desde sempre", wSince: "DESDE" });
+        // Wrapped 4-card carousel i18n (2026.12.14.1)
+        Object.assign(i18n.en, { wTop10: "TOP 10 GAMES", wSources: "LOOT SOURCES", wRhythm: "CLAIM RHYTHM", wBusiestMonth: "BUSIEST MONTH", wHours: "CLAIM HOURS", wSoundOn: "Turn sound on", wSoundOff: "Turn sound off", wSlide: "{n} / 4" });
+        Object.assign(i18n['zh-CN'], { wTop10: "年度十大游戏", wSources: "战利品来源", wRhythm: "领取节奏", wBusiestMonth: "最忙月份", wHours: "领取时段", wSoundOn: "开启声音", wSoundOff: "关闭声音", wSlide: "{n} / 4" });
+        Object.assign(i18n['zh-TW'], { wTop10: "年度十大遊戲", wSources: "戰利品來源", wRhythm: "領取節奏", wBusiestMonth: "最忙月份", wHours: "領取時段", wSoundOn: "開啟聲音", wSoundOff: "關閉聲音", wSlide: "{n} / 4" });
+        Object.assign(i18n.es, { wTop10: "TOP 10 JUEGOS", wSources: "FUENTES DE BOTÍN", wRhythm: "RITMO DE RECLAMOS", wBusiestMonth: "MES MÁS ACTIVO", wHours: "HORAS DE RECLAMO", wSoundOn: "Activar sonido", wSoundOff: "Silenciar", wSlide: "{n} / 4" });
+        Object.assign(i18n.fr, { wTop10: "TOP 10 JEUX", wSources: "SOURCES DU BUTIN", wRhythm: "RYTHME DES CLAIMS", wBusiestMonth: "MOIS LE PLUS ACTIF", wHours: "HEURES DE CLAIM", wSoundOn: "Activer le son", wSoundOff: "Couper le son", wSlide: "{n} / 4" });
+        Object.assign(i18n.de, { wTop10: "TOP 10 SPIELE", wSources: "BEUTEQUELLEN", wRhythm: "CLAIM-RHYTHMUS", wBusiestMonth: "AKTIVSTER MONAT", wHours: "CLAIM-STUNDEN", wSoundOn: "Ton einschalten", wSoundOff: "Ton ausschalten", wSlide: "{n} / 4" });
+        Object.assign(i18n.ru, { wTop10: "ТОП-10 ИГР", wSources: "ИСТОЧНИКИ ДОБЫЧИ", wRhythm: "РИТМ ПОЛУЧЕНИЙ", wBusiestMonth: "САМЫЙ АКТИВНЫЙ МЕСЯЦ", wHours: "ЧАСЫ ПОЛУЧЕНИЙ", wSoundOn: "Включить звук", wSoundOff: "Выключить звук", wSlide: "{n} / 4" });
+        Object.assign(i18n.ja, { wTop10: "トップ10ゲーム", wSources: "戦利品ソース", wRhythm: "取得リズム", wBusiestMonth: "最も忙しい月", wHours: "取得時間帯", wSoundOn: "サウンドをオン", wSoundOff: "サウンドをオフ", wSlide: "{n} / 4" });
+        Object.assign(i18n.ko, { wTop10: "상위 10게임", wSources: "전리품 출처", wRhythm: "획득 리듬", wBusiestMonth: "가장 바쁜 달", wHours: "획득 시간대", wSoundOn: "소리 켜기", wSoundOff: "소리 끄기", wSlide: "{n} / 4" });
+        Object.assign(i18n.pt, { wTop10: "TOP 10 JOGOS", wSources: "FONTES DE LOOT", wRhythm: "RITMO DE RESGATES", wBusiestMonth: "MÊS MAIS ATIVO", wHours: "HORAS DE RESGATE", wSoundOn: "Ativar som", wSoundOff: "Desativar som", wSlide: "{n} / 4" });
         // Wrapped season countdown i18n keys (2026.10.14.2)
         Object.assign(i18n.en, { wrappedCdLabel: "Share before close" });
         Object.assign(i18n['zh-CN'], { wrappedCdLabel: "分享截止倒计时" });
@@ -3439,22 +3463,28 @@
             return out;
         }
 
-        // ─── WRAPPED SEASON (2026.10.14.2) ───
-        // The panel + card are only available Dec 7 → Jan 9 (local time),
-        // Spotify-Wrapped style with early access from Dec 7 per user ruling.
-        // Dev Mode (5-tap) bypasses the gate so the owner can preview.
+        // ─── WRAPPED SEASON (2026.12.14.1) ───
+        // The panel + card are only available Dec 14 → Jan 7 (local time),
+        // USER RULING 2026-12-14 = Dec 14 → Jan 7 (local time). Spotify-Wrapped
+        // style, Dev Mode (5-tap) bypasses the gate so the owner can preview.
         window.isWrappedSeasonOpen = function (now) {
             const d = now || new Date();
             const m = d.getMonth(), day = d.getDate();
-            return (m === 11 && day >= 7) || (m === 0 && day <= 9);
+            return (m === 11 && day >= 14) || (m === 0 && day <= 7);
         };
-        // Close deadline = the NEXT Jan 9 23:59:59 local. (A bare "this year's
-        // Jan 9" reads as already-past for every month after January — the
-        // Dev Mode preview in October would show 0d 00:00:00.)
+        // Which year the Wrapped season is ABOUT. Jan 1–7 still belongs to last
+        // year; Dec 14–31 belongs to this year. Outside the window (Dev preview)
+        // the newest unlocked Wrapped year is still last year — a 2027 card may
+        // never appear before Dec 14 2027 just because January claims exist.
+        function wrappedSeasonYear(now) {
+            const d = now || new Date();
+            return (d.getMonth() === 11 && d.getDate() >= 14) ? d.getFullYear() : d.getFullYear() - 1;
+        }
+        // Close deadline = the NEXT Jan 7 23:59:59 local.
         function wrappedCloseTarget(now) {
-            const target = new Date(now.getFullYear(), 0, 9, 23, 59, 59);
+            const target = new Date(now.getFullYear(), 0, 7, 23, 59, 59);
             return target.getTime() < now.getTime()
-                ? new Date(now.getFullYear() + 1, 0, 9, 23, 59, 59)
+                ? new Date(now.getFullYear() + 1, 0, 7, 23, 59, 59)
                 : target;
         }
 
@@ -3497,7 +3527,7 @@
             // "SINCE <date>" line. Year-mode behavior is unchanged.
             const isLifetime = year === 'lifetime';
             const games = Object.values(state.claimedGames || {});
-            const s = { year: year, isLifetime: isLifetime, claims: 0, saved: 0, stores: {}, fastest: null, midnight: 0, days: {}, biggest: null, months: new Array(12).fill(0), firstClaim: null };
+            const s = { year: year, isLifetime: isLifetime, claims: 0, saved: 0, stores: {}, fastest: null, midnight: 0, days: {}, biggest: null, months: new Array(12).fill(0), firstClaim: null, topGames: [], hours: new Array(4).fill(0) };
             games.forEach(g => {
                 const d = new Date(g.claimed_date || g.date);
                 if (isNaN(d.getTime()) || (!isLifetime && d.getFullYear() !== year)) return;
@@ -3507,6 +3537,8 @@
                 const store = wrappedStoreOf(g);
                 s.stores[store] = (s.stores[store] || 0) + 1;
                 s.months[d.getMonth()]++;
+                s.hours[Math.min(3, Math.floor(d.getHours() / 6))]++;
+                s.topGames.push({ title: g.title || '', value: v, store: store });
                 if (!s.firstClaim || d.getTime() < s.firstClaim.getTime()) s.firstClaim = d;
                 // fastest publish → claim reaction (same diff >= 0 rule as the
                 // reaction-time stat card)
@@ -3521,6 +3553,11 @@
                 day.count++; day.value += v;
                 if (v > 0 && (!s.biggest || v > s.biggest.value)) s.biggest = { title: g.title || '', value: v };
             });
+            s.topGames.sort(function (a, b) { return (b.value - a.value) || String(a.title).localeCompare(String(b.title)); });
+            s.topGames = s.topGames.slice(0, 10);
+            s.storeRows = Object.keys(s.stores).map(function (name) { return { name: name, count: s.stores[name] }; })
+                .sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name); }).slice(0, 5);
+            s.busiestMonth = s.months.indexOf(Math.max.apply(null, s.months));
             s.favStore = null;
             let favN = 0;
             Object.entries(s.stores).forEach(([k, n]) => { if (n > favN) { favN = n; s.favStore = { name: k, count: n }; } });
@@ -3540,7 +3577,7 @@
             return s;
         };
 
-        window.drawWrappedCard = function (canvas, s, t, localeStr) {
+        window.drawWrappedCard = function (canvas, s, t, localeStr, variant) {
             const W = canvas.width, H = canvas.height;   // 1080 × 1920 (2026.10.14.2: extended for the QR card; exact 9:16 story ratio)
             const ctx = canvas.getContext('2d');
             const FONT = 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans", sans-serif';
@@ -3593,6 +3630,88 @@
                     ctx.fillText(fit(sub, w - 48), x + w / 2, y + 152);
                 }
             };
+            const drawFooter = function () {
+                drawWrappedQr(ctx, W / 2 - 111, 1568);
+                tracked('gamelootradar.us.ci', W / 2, H - 44, 28, 4, 800, 'rgba(255,255,255,0.9)');
+                tracked(t.wFooterTag || 'tracked with LootRadar', W / 2, H - 96, 22, 3, 600, 'rgba(255,255,255,0.65)');
+            };
+            // 2026.12.14.1: three extra share-card faces. All bodies end above
+            // y=1500 so the same scannable QR sits in the identical footer slot.
+            const drawTop10Body = function () {
+                tracked(t.wTop10 || 'TOP 10 GAMES', W / 2, 452, 34, 6, 700, 'rgba(255,255,255,0.92)');
+                const rows = s.topGames || [];
+                // 2026.12.14.2: one fixed geometry for all ten rows — same width,
+                // same height, same 100px step. Rank gets its own larger badge.
+                const ROW_X = 64, ROW_W = W - 128, ROW_H = 88, ROW_STEP = 100, ROW_Y0 = 540;
+                const BADGE_X = 84, BADGE_W = 104, BADGE_H = 72;
+                for (let i = 0; i < 10; i++) {
+                    const g = rows[i], y = ROW_Y0 + i * ROW_STEP;
+                    ctx.fillStyle = 'rgba(69,26,3,0.22)';
+                    ctx.beginPath();
+                    if (ctx.roundRect) { ctx.roundRect(ROW_X, y - ROW_H / 2, ROW_W, ROW_H, 18); } else { ctx.rect(ROW_X, y - ROW_H / 2, ROW_W, ROW_H); }
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(69,26,3,0.30)';
+                    ctx.beginPath();
+                    if (ctx.roundRect) { ctx.roundRect(BADGE_X, y - BADGE_H / 2, BADGE_W, BADGE_H, 16); } else { ctx.rect(BADGE_X, y - BADGE_H / 2, BADGE_W, BADGE_H); }
+                    ctx.fill();
+                    ctx.font = '900 42px ' + FONT; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+                    ctx.fillText(String(i + 1), BADGE_X + BADGE_W / 2, y + 14);
+                    ctx.font = '800 36px ' + FONT; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
+                    ctx.fillText(fit(g ? g.title : '—', 560), 212, y + 2);
+                    ctx.font = '600 22px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,0.72)';
+                    ctx.fillText(g ? g.store : '', 212, y + 32);
+                    ctx.font = '900 36px ' + FONT; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right';
+                    ctx.fillText(g ? (g.value > 0 ? '$' + g.value.toFixed(2) : (t.free || 'FREE')) : '—', W - 96, y + 12);
+                }
+            };
+            const drawSourcesBody = function () {
+                tracked(t.wSources || 'LOOT SOURCES', W / 2, 452, 34, 6, 700, 'rgba(255,255,255,0.92)');
+                const rows = s.storeRows || [];
+                const max = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat([1]));
+                for (let i = 0; i < 5; i++) {
+                    const r = rows[i], y = 560 + i * 176;
+                    ctx.font = '800 36px ' + FONT; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
+                    ctx.fillText(fit(r ? r.name : '—', 560), 100, y);
+                    ctx.font = '900 40px ' + FONT; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right';
+                    ctx.fillText(r ? String(r.count) : '—', W - 100, y);
+                    ctx.fillStyle = 'rgba(69,26,3,0.20)';
+                    ctx.beginPath();
+                    if (ctx.roundRect) { ctx.roundRect(100, y + 26, W - 200, 46, 22); } else { ctx.rect(100, y + 26, W - 200, 46); }
+                    ctx.fill();
+                    if (r && r.count) {
+                        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                        ctx.beginPath();
+                        const bw = Math.max(12, (W - 200) * r.count / max);
+                        if (ctx.roundRect) { ctx.roundRect(100, y + 26, bw, 46, 22); } else { ctx.rect(100, y + 26, bw, 46); }
+                        ctx.fill();
+                    }
+                }
+                tracked((t.wGames || 'GAMES CLAIMED') + ': ' + s.claims, W / 2, 1460, 26, 4, 700, 'rgba(255,255,255,0.82)');
+            };
+            const drawRhythmBody = function () {
+                tracked(t.wRhythm || 'CLAIM RHYTHM', W / 2, 452, 34, 6, 700, 'rgba(255,255,255,0.92)');
+                tracked(t.wBusiestMonth || 'BUSIEST MONTH', W / 2, 540, 24, 4, 700, 'rgba(255,255,255,0.75)');
+                const mi = Math.max(0, Number(s.busiestMonth) || 0);
+                const mon = new Date(2000, mi, 1).toLocaleString(localeStr, { month: 'long' });
+                center(mon, 610, 64, 900);
+                tracked(t.wBestDay || 'BEST DAY', W / 2, 690, 24, 4, 700, 'rgba(255,255,255,0.75)');
+                center(s.bestDay ? new Date(s.bestDay.date + 'T12:00:00').toLocaleDateString(localeStr, { month: 'long', day: 'numeric' }) : '—', 750, 46, 800);
+                tracked(t.wMidnight || 'MIDNIGHT RAIDS', W / 2, 830, 24, 4, 700, 'rgba(255,255,255,0.75)');
+                center(String(s.midnight || 0), 890, 66, 900);
+                tracked(t.wHours || 'CLAIM HOURS', W / 2, 990, 24, 4, 700, 'rgba(255,255,255,0.78)');
+                const hrs = s.hours || [0, 0, 0, 0];
+                const hmax = Math.max.apply(null, hrs.concat([1]));
+                const labels = ['00–06', '06–12', '12–18', '18–24'];
+                for (let i = 0; i < 4; i++) {
+                    const x = 96 + i * 240, h = Math.max(8, hrs[i] / hmax * 300), y = 1360 - h;
+                    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                    ctx.beginPath();
+                    if (ctx.roundRect) { ctx.roundRect(x, y, 178, h, 12); } else { ctx.rect(x, y, 178, h); }
+                    ctx.fill();
+                    ctx.font = '700 24px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.textAlign = 'center';
+                    ctx.fillText(labels[i], x + 89, 1402);
+                }
+            };
             // header
             tracked('LOOTRADAR PRESENTS', W / 2, 108, 28, 10, 700, 'rgba(255,255,255,0.85)');
             center(t.wrappedTitle || 'LOOT WRAPPED', 208, 88, 900);
@@ -3618,6 +3737,12 @@
             } else {
                 center(String(s.year), 296, 52, 900);
             }
+            // 2026.12.14.1: 4-card carousel. Omitted variant = 1 = the original
+            // numbers card, so older callers/tests keep the same output.
+            const slide = typeof variant === 'number' ? variant : 1;
+            if (slide === 0) { drawTop10Body(); drawFooter(); return; }
+            if (slide === 2) { drawSourcesBody(); drawFooter(); return; }
+            if (slide === 3) { drawRhythmBody(); drawFooter(); return; }
             // hero: claims + saved
             center(String(s.claims), 560, 210, 900);
             tracked(t.wGames || 'GAMES CLAIMED', W / 2, 618, 34, 6, 700, 'rgba(255,255,255,0.92)');
@@ -3662,23 +3787,21 @@
                 // leap-safe year in lifetime mode so Invalid Date can't throw
                 ctx.fillText(new Date(s.isLifetime ? 2000 : s.year, m, 1).toLocaleString(localeStr, { month: 'narrow' }), x + mbW / 2, mbY + mbH + 30);
             }
-            // QR card (2026.10.14.2): shared cards carry a scannable link so
-            // whoever receives one can start tracking too. Sits between the
-            // month initials (1512) and the footer tag (H−96 = 1824).
-            drawWrappedQr(ctx, W / 2 - 111, 1568);
-            // footer
-            tracked('gamelootradar.us.ci', W / 2, H - 44, 28, 4, 800, 'rgba(255,255,255,0.9)');
-            tracked(t.wFooterTag || 'tracked with LootRadar', W / 2, H - 96, 22, 3, 600, 'rgba(255,255,255,0.65)');
+            // QR card + footer are shared by all four faces (2026.12.14.1).
+            drawFooter();
         };
 
         // 2026.12.07.1: one Wrapped entry point, now in MAIN. The old Analytics
         // copy is gone so there is only one #wrapped-year-select and one timer.
         function wrappedCollectYears() {
+            // 2026.12.14.1: a year only unlocks once that year's Wrapped season
+            // opens (Dec 14). January claims do NOT create a new-year card.
+            const unlocked = wrappedSeasonYear();
             return [...new Set(Object.values(state.claimedGames || {}).map(function (g) {
                 if (!g || typeof g !== 'object') return null;
                 const d = new Date(g.claimed_date || g.date);
                 return isNaN(d.getTime()) ? null : d.getFullYear();
-            }).filter(function (y) { return !!y; }))].sort(function (a, b) { return b - a; });
+            }).filter(function (y) { return !!y && y <= unlocked; }))].sort(function (a, b) { return b - a; });
         }
         window.renderMainWrappedPanel = function () {
             const slot = document.getElementById('main-wrapped-slot');
@@ -3689,11 +3812,13 @@
             const t = i18n[state.lang] || {};
             const wrappedYears = wrappedCollectYears();
             window._wrappedYears = wrappedYears;
-            const wrappedLifetimeOpt = wrappedYears.length >= 2
+            // 2026.12.14.1: Lifetime is always selectable once any unlocked
+            // claim exists — user wants "lifetime 或者 当年的" in later years.
+            const wrappedLifetimeOpt = wrappedYears.length >= 1
                 ? `<option value="lifetime">${t.wrappedLifetime || 'Lifetime'}</option>`
                 : '';
             const wrappedYearOptions = wrappedYears.map(y => `<option value="${y}">${y}</option>`).join('') + wrappedLifetimeOpt;
-            const wrappedNeedsSelect = wrappedYears.length >= 2;
+            const wrappedNeedsSelect = wrappedYears.length >= 1;
             const wrappedSelectHtml = wrappedNeedsSelect
                 ? `<select id="wrapped-year-select" class="px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-card text-gray-800 dark:text-white text-sm font-bold outline-none cursor-pointer" style="min-width:88px;">${wrappedYearOptions}</select>`
                 : '';
@@ -3729,6 +3854,88 @@
             if (wrappedInSeason && window.startWrappedCountdown) window.startWrappedCountdown();
         };
 
+        // 2026.12.14.1: 4 share-card faces + a tiny synthesized soundtrack.
+        const WRAPPED_SLIDES = ['top10', 'numbers', 'sources', 'rhythm'];
+        let wrappedSlide = 0;
+        let wrappedAudioCtx = null, wrappedAudioTimer = null, wrappedSoundOn = false, wrappedBeat = 0;
+        function wrappedStopSound() {
+            if (wrappedAudioTimer) { clearInterval(wrappedAudioTimer); wrappedAudioTimer = null; }
+            wrappedBeat = 0;
+            const btn = document.getElementById('wrapped-sound-btn');
+            const icon = document.getElementById('wrapped-sound-icon');
+            const t = i18n[state.lang] || {};
+            if (btn) { btn.setAttribute('aria-pressed', 'false'); btn.title = t.wSoundOn || 'Turn sound on'; }
+            if (icon) { icon.className = 'ph-bold ph-speaker-x'; }
+        }
+        function wrappedPlayNote(freq, dur, vol) {
+            if (!wrappedAudioCtx) return;
+            const now = wrappedAudioCtx.currentTime;
+            const osc = wrappedAudioCtx.createOscillator(), gain = wrappedAudioCtx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain); gain.connect(wrappedAudioCtx.destination);
+            osc.start(now); osc.stop(now + dur + 0.02);
+        }
+        function wrappedStartSound() {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            try {
+                if (!wrappedAudioCtx) wrappedAudioCtx = new AC();
+                if (wrappedAudioCtx.state === 'suspended') wrappedAudioCtx.resume();
+                const melody = [392, 523.25, 659.25, 523.25, 440, 587.33, 783.99, 587.33];
+                const tick = function () {
+                    wrappedPlayNote(melody[wrappedBeat % melody.length], 0.28, 0.035);
+                    if (wrappedBeat % 4 === 0) wrappedPlayNote(196, 0.5, 0.022);
+                    wrappedBeat++;
+                };
+                tick();
+                wrappedAudioTimer = setInterval(tick, 320);
+                return true;
+            } catch (e) { return false; }
+        }
+        window.toggleWrappedSound = function () {
+            const t = i18n[state.lang] || {};
+            if (wrappedSoundOn) {
+                wrappedSoundOn = false; wrappedStopSound();
+                try { localStorage.setItem('lootradar_wrapped_sound', '0'); } catch (_) {}
+            } else if (wrappedStartSound()) {
+                wrappedSoundOn = true;
+                const btn = document.getElementById('wrapped-sound-btn');
+                const icon = document.getElementById('wrapped-sound-icon');
+                if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.title = t.wSoundOff || 'Turn sound off'; }
+                if (icon) { icon.className = 'ph-bold ph-speaker-high'; }
+                try { localStorage.setItem('lootradar_wrapped_sound', '1'); } catch (_) {}
+            }
+        };
+        function renderWrappedSlide() {
+            const s = window._wrappedStats;
+            const canvas = document.getElementById('wrapped-canvas');
+            if (!s || !canvas) return;
+            const t = i18n[state.lang] || {};
+            const localeStr = (state.lang === 'zh-CN' || state.lang === 'zh-TW') ? state.lang : 'en-US';
+            window.drawWrappedCard(canvas, s, t, localeStr, wrappedSlide);
+            window._wrappedSlide = wrappedSlide;
+            const dots = document.getElementById('wrapped-dots');
+            if (dots) dots.innerHTML = WRAPPED_SLIDES.map(function (_, i) {
+                return '<span style="display:block;width:8px;height:8px;border-radius:9999px;background:' +
+                    (i === wrappedSlide ? '#b45309' : 'rgba(120,53,15,0.28)') + '"></span>';
+            }).join('');
+            const label = document.getElementById('wrapped-slide-label');
+            if (label) label.textContent = (t.wSlide || '{n} / 4').replace('{n}', wrappedSlide + 1);
+        }
+        window.wrappedSlideBy = function (delta) {
+            if (!window._wrappedStats) return;
+            wrappedSlide = (wrappedSlide + delta + WRAPPED_SLIDES.length) % WRAPPED_SLIDES.length;
+            renderWrappedSlide();
+        };
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('wrapped-modal');
+            if (!modal || modal.classList.contains('hidden') || !window._wrappedStats) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); window.wrappedSlideBy(-1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); window.wrappedSlideBy(1); }
+        });
         window.openWrappedModal = function () {
             const sel = document.getElementById('wrapped-year-select');
             // 2026.10.14.5: single-year mode renders NO dropdown (user directive:
@@ -3738,17 +3945,18 @@
             // year and let the existing wrappedEmpty copy show.
             const fallbackYears = window._wrappedYears || [];
             if (!sel && fallbackYears.length > 1) return;   // multi-year without select = stale DOM, bail
-            // 2026.12.07.2: season gate — Dec 7 → Jan 9 only; Dev Mode bypasses
+            // 2026.12.14.1: season gate — Dec 14 → Jan 7; Dev Mode bypasses.
             if (!window.isWrappedSeasonOpen() && !devModeActive) return;
             // 2026.10.14.1: sel.value can be 'lifetime' (all-time card)
             const isLifetime = sel ? sel.value === 'lifetime' : false;
             const year = sel
                 ? (isLifetime ? 'lifetime' : parseInt(sel.value, 10))
-                : (fallbackYears[0] || new Date().getFullYear());
+                : (fallbackYears[0] || wrappedSeasonYear());
             const t = i18n[state.lang] || {};
             const localeStr = (state.lang === 'zh-CN' || state.lang === 'zh-TW') ? state.lang : 'en-US';
             const s = window.computeWrappedStats(year);
             const wrap = document.getElementById('wrapped-canvas-wrap');
+            const carousel = document.getElementById('wrapped-carousel');
             const modal = document.getElementById('wrapped-modal');
             const dlBtn = document.getElementById('wrapped-dl-btn');
             const shareBtn = document.getElementById('wrapped-share-btn');
@@ -3758,8 +3966,13 @@
             document.getElementById('wrapped-dl-label').textContent = t.wrappedDownload || 'Download PNG';
             document.getElementById('wrapped-share-label').textContent = t.wrappedShare || 'Share';
             wrap.innerHTML = '';
+            if (carousel) carousel.classList.add('hidden');
             window._wrappedYear = year;
+            window._wrappedStats = s;
+            wrappedSlide = 0;
+            wrappedStopSound(); // every open starts muted
             if (!s.claims) {
+                window._wrappedSlide = 0;
                 wrap.innerHTML = '<div class="py-16 text-center text-sm text-gray-400">' + (t.wrappedEmpty || 'No claims in this year yet') + '</div>';
                 dlBtn.classList.add('hidden');
                 shareBtn.classList.add('hidden'); shareBtn.classList.remove('flex');
@@ -3769,7 +3982,17 @@
                 canvas.width = 1080; canvas.height = 1920;
                 canvas.style.width = '100%'; canvas.style.borderRadius = '20px';
                 wrap.appendChild(canvas);
-                window.drawWrappedCard(canvas, s, t, localeStr);
+                if (carousel) carousel.classList.remove('hidden');
+                renderWrappedSlide();
+                if (!wrap.dataset.swipeBound) {
+                    let sx = 0;
+                    wrap.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+                    wrap.addEventListener('pointerup', function (e) {
+                        const dx = e.clientX - sx;
+                        if (Math.abs(dx) > 50) window.wrappedSlideBy(dx < 0 ? 1 : -1);
+                    });
+                    wrap.dataset.swipeBound = '1';
+                }
                 dlBtn.classList.remove('hidden');
                 // Web Share with files: phones (iOS Safari / Android Chrome).
                 // Probe canShare with a tiny dummy File so desktops that support
@@ -3788,6 +4011,10 @@
         };
 
         window.closeWrappedModal = function () {
+            wrappedSoundOn = false;
+            wrappedStopSound();
+            window._wrappedStats = null;
+            window._wrappedSlide = 0;
             const modal = document.getElementById('wrapped-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -4053,7 +4280,8 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'loot-wrapped-' + (window._wrappedYear || new Date().getFullYear()) + '.png';
+                a.download = 'loot-wrapped-' + (window._wrappedYear || new Date().getFullYear()) + '-' +
+                    (WRAPPED_SLIDES[window._wrappedSlide || 0] || 'card') + '.png';
                 a.click();
                 URL.revokeObjectURL(url);
             } catch (e) { try { window.logError('wrapped download: ' + (e && e.message ? e.message : e), 'wrapped'); } catch (_) {} }
@@ -4062,7 +4290,9 @@
         window.shareWrappedCard = async function () {
             try {
                 const blob = await window.wrappedCanvasToBlob();
-                const file = new File([blob], 'loot-wrapped-' + (window._wrappedYear || '') + '.png', { type: 'image/png' });
+                const fileName = 'loot-wrapped-' + (window._wrappedYear || '') + '-' +
+                    (WRAPPED_SLIDES[window._wrappedSlide || 0] || 'card') + '.png';
+                const file = new File([blob], fileName, { type: 'image/png' });
                 const t = i18n[state.lang] || {};
                 // 2026.10.14.1: lifetime mode shares as "Loot Wrapped Lifetime"
                 const label = window._wrappedYear === 'lifetime' ? (t.wrappedLifetime || 'Lifetime') : (window._wrappedYear || '');
@@ -14889,7 +15119,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.10.8';
+        window.BUILD_VERSION = '2026.12.14.2';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

@@ -3812,13 +3812,14 @@
             const t = i18n[state.lang] || {};
             const wrappedYears = wrappedCollectYears();
             window._wrappedYears = wrappedYears;
-            // 2026.12.14.1: Lifetime is always selectable once any unlocked
-            // claim exists — user wants "lifetime 或者 当年的" in later years.
-            const wrappedLifetimeOpt = wrappedYears.length >= 1
+            // 2026.12.14.4: one year only → no dropdown, just Generate My Card.
+            // Once a second unlocked year exists (e.g. Dec 2027), show the
+            // picker with Lifetime + the unlocked years.
+            const wrappedLifetimeOpt = wrappedYears.length >= 2
                 ? `<option value="lifetime">${t.wrappedLifetime || 'Lifetime'}</option>`
                 : '';
             const wrappedYearOptions = wrappedYears.map(y => `<option value="${y}">${y}</option>`).join('') + wrappedLifetimeOpt;
-            const wrappedNeedsSelect = wrappedYears.length >= 1;
+            const wrappedNeedsSelect = wrappedYears.length >= 2;
             const wrappedSelectHtml = wrappedNeedsSelect
                 ? `<select id="wrapped-year-select" class="px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-card text-gray-800 dark:text-white text-sm font-bold outline-none cursor-pointer" style="min-width:88px;">${wrappedYearOptions}</select>`
                 : '';
@@ -3855,7 +3856,15 @@
         };
 
         // 2026.12.14.1: 4 share-card faces + a tiny synthesized soundtrack.
-        const WRAPPED_SLIDES = ['top10', 'numbers', 'sources', 'rhythm'];
+        // 2026.12.14.5: carousel order = sources → rhythm → top10 → the original
+        // numbers card. `variant` stays the drawWrappedCard face index (.10.14.1
+        // map) so older callers/tests still draw the same face for a given index.
+        const WRAPPED_SLIDES = [
+            { slug: 'sources', variant: 2 },
+            { slug: 'rhythm', variant: 3 },
+            { slug: 'top10', variant: 0 },
+            { slug: 'numbers', variant: 1 }
+        ];
         let wrappedSlide = 0;
         let wrappedAudioCtx = null, wrappedAudioTimer = null, wrappedSoundOn = false, wrappedBeat = 0;
         function wrappedStopSound() {
@@ -3915,7 +3924,7 @@
             if (!s || !canvas) return;
             const t = i18n[state.lang] || {};
             const localeStr = (state.lang === 'zh-CN' || state.lang === 'zh-TW') ? state.lang : 'en-US';
-            window.drawWrappedCard(canvas, s, t, localeStr, wrappedSlide);
+            window.drawWrappedCard(canvas, s, t, localeStr, WRAPPED_SLIDES[wrappedSlide].variant);
             window._wrappedSlide = wrappedSlide;
             const dots = document.getElementById('wrapped-dots');
             if (dots) dots.innerHTML = WRAPPED_SLIDES.map(function (_, i) {
@@ -4289,7 +4298,7 @@
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = 'loot-wrapped-' + (window._wrappedYear || new Date().getFullYear()) + '-' +
-                    (WRAPPED_SLIDES[window._wrappedSlide || 0] || 'card') + '.png';
+                    ((WRAPPED_SLIDES[window._wrappedSlide || 0] || {}).slug || 'card') + '.png';
                 a.click();
                 URL.revokeObjectURL(url);
             } catch (e) { try { window.logError('wrapped download: ' + (e && e.message ? e.message : e), 'wrapped'); } catch (_) {} }
@@ -4299,7 +4308,7 @@
             try {
                 const blob = await window.wrappedCanvasToBlob();
                 const fileName = 'loot-wrapped-' + (window._wrappedYear || '') + '-' +
-                    (WRAPPED_SLIDES[window._wrappedSlide || 0] || 'card') + '.png';
+                    ((WRAPPED_SLIDES[window._wrappedSlide || 0] || {}).slug || 'card') + '.png';
                 const file = new File([blob], fileName, { type: 'image/png' });
                 const t = i18n[state.lang] || {};
                 // 2026.10.14.1: lifetime mode shares as "Loot Wrapped Lifetime"
@@ -15127,7 +15136,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.14.3';
+        window.BUILD_VERSION = '2026.12.14.5';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

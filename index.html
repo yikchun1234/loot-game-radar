@@ -11215,12 +11215,11 @@
         };
 
         // ===== DEVELOPER MODE: Storage Analyzer =====
-        // 2026.12.14.10: TOTAL STORAGE USED = plaintext bytes of the primary data
-        // store (DS → OPFS file) + settings bytes left in localStorage, shown next
-        // to the browser's REAL origin quota from navigator.storage.estimate().
-        // The boot sample is stale by the time Dev Mode opens, so the analyzer
-        // re-samples quota/usage on open and re-renders once. "origin quota" is
-        // browser-reported capacity for this site, not a fixed device disk size.
+        // 2026.12.14.11: STORAGE SUMMARY = three separate numbers, not four copies:
+        // Data = raw plain JSON; File = verified main gzip snapshot; Browser used =
+        // navigator.storage.estimate().usage (file + v2-prev + settings + cache).
+        // Quota is the browser limit for this origin, not device disk size. Boot
+        // estimate goes stale, so Dev Mode re-samples and re-renders once.
         function analyzeStorage() {
             const report = document.getElementById('dev-storage-report');
             const st = window.__opfs;
@@ -11336,50 +11335,41 @@
                 dataBytes += bytes; // settings count toward the user-visible total
             }
 
-            // (c) TOTAL vs REAL quota (estimate), era-appropriate.
+            // (c) Simple summary: raw data, real main file, browser usage/quota.
             const quota = st.quotaBytes || 0;
             const usage = st.usageBytes || 0;
             const totalStr = fmtB(dataBytes);
-            let totalRight, quotaBarColor, quotaBarWidth, quotaWarnHtml = '';
+            let quotaBarColor = 'bg-green-500', quotaBarWidth = 0.5, quotaWarnHtml = '';
+            let browserUsedStr = usage ? fmtB(usage) + ' / quota unavailable' : 'quota unavailable';
             if (quota > 0) {
                 const quotaPct = Math.min((usage / quota) * 100, 100);
                 const quotaPctStr = quotaPct >= 10 ? String(Math.floor(quotaPct))
                     : (quotaPct >= 0.01 ? quotaPct.toFixed(2) : String(quotaPct.toFixed(4)));
-                totalRight = `${totalStr} data · disk ${fmtB(usage)} / ${fmtB(quota)} origin quota (${quotaPctStr}%)`;
+                browserUsedStr = `${fmtB(usage)} / ${fmtB(quota)} quota (${quotaPctStr}%)`;
                 quotaBarColor = quotaPct >= 85 ? 'bg-red-500' : quotaPct >= 70 ? 'bg-yellow-500' : 'bg-green-500';
                 quotaBarWidth = Math.max(quotaPct, 0.5);
                 quotaWarnHtml = quotaPct >= 85 ? `
                     <div class="text-[10px] text-red-500 mt-1.5">
                         Device disk quota is running low. Free up space or export a backup.
                     </div>` : '';
-            } else {
-                totalRight = `${totalStr} data${usage ? ' · disk ' + fmtB(usage) : ''}`;
-                quotaBarColor = 'bg-green-500';
-                quotaBarWidth = 0.5;
             }
-            // 2026.11.20.2: plaintext → COMPRESSED recap — the LZ-era analyzer used to
-            // show how much the store shrank the data; restored for the gzip era.
-            // Compares the user-visible data total against the VERIFIED main snapshot
-            // file (st.snapBytes). Deliberately NOT the disk row: disk also carries the
-            // backup generations and the PWA offline cache (the ladder is the point).
-            let snapRecapHtml = '';
-            if (st.active && st.snapBytes > 0 && dataBytes > 0) {
-                const saved = dataBytes - st.snapBytes;
-                const savedPct = saved > 0 ? Math.round((saved / dataBytes) * 100) : 0;
-                snapRecapHtml = `
-                    <div class="text-[10px] text-gray-400 mt-1 italic">
-                        stored compressed: ${totalStr} data → <b class="text-green-600 dark:text-green-400">${fmtB(st.snapBytes)} gzip</b>${saved > 0 ? ' · ' + savedPct + '% smaller (saves ' + fmtB(saved) + ')' : ''} — the disk row also holds backup generations + offline cache
-                    </div>`;
-            }
+            const fileStr = (st.active && st.snapBytes > 0) ? fmtB(st.snapBytes) + ' gzip' : 'not verified yet';
             rows += `
                 <div class="border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
                     <div class="flex items-center gap-3 text-xs">
-                        <span class="font-bold text-yellow-500 flex-1">TOTAL STORAGE USED</span>
-                        <span class="font-bold text-yellow-500 text-right">${totalRight}</span>
+                        <span class="font-bold text-yellow-500 flex-1">STORAGE SUMMARY</span>
+                    </div>
+                    <div class="mt-1.5 grid grid-cols-1 gap-y-0.5 text-[11px] font-mono text-gray-600 dark:text-gray-300">
+                        <div>Data: <b class="text-purple-500">${totalStr}</b> (raw not compressed)</div>
+                        <div>File: <b class="text-green-600 dark:text-green-400">${fileStr}</b></div>
+                        <div>Browser used: <b class="text-blue-500">${browserUsedStr}</b></div>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-1.5 italic">
+                        Browser used = main gzip file + v2-prev backup + localStorage settings + PWA offline cache + browser overhead. Data is the uncompressed JSON inside the file, not an extra copy. Quota is the browser's limit for this site, not device disk size.
                     </div>
                     <div class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full mt-1.5 overflow-hidden">
                         <div class="h-full ${quotaBarColor} rounded-full" style="width: ${quotaBarWidth}%"></div>
-                    </div>${quotaWarnHtml}${snapRecapHtml}
+                    </div>${quotaWarnHtml}
                 </div>`;
             // STORAGE ENGINE header — OPFS-primary status, generations, persist.
             report.innerHTML = '<div id="dev-opfs-engine">' + opfsEngineHtml() + '</div>' + rows;
@@ -15109,7 +15099,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.14.10';
+        window.BUILD_VERSION = '2026.12.14.11';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

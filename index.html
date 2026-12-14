@@ -2387,7 +2387,8 @@
             prevFile: null,        // null = untried, true = written, false = failed
             legacyLadderRemoved: 0, // 2026.12.14.9 B.2: frozen v1 files deleted this boot
             persisted: null,       // navigator.storage.persist() result this boot
-            quotaBytes: 0, usageBytes: 0
+            quotaBytes: 0, usageBytes: 0,
+            estimateAt: 0, estimatePending: false // Dev Mode quota refresh (boot sample goes stale)
         };
         const OPFS_SNAPSHOT_FILE = 'lootradar_snapshot.bin';
         // 2026.12.14.9 B.2: the frozen v1 ladder is retired. It stays listed
@@ -11214,13 +11215,12 @@
         };
 
         // ===== DEVELOPER MODE: Storage Analyzer =====
-        // 2026.11.19.1 OPFS era: rows = DS map (primary) + localStorage census; TOTAL vs disk-quota estimate.
-        // TOTAL STORAGE USED = plaintext bytes of the primary data store (DS →
-        // OPFS file) + settings bytes left in localStorage, measured against the
-        // REAL origin quota from navigator.storage.estimate() (disk-level, GBs).
-        // The ~5 MB localStorage ceiling era is over: the graded warning bar and
-        // the publish_dates cleanup hint are retired with it. Disk usage and the
-        // on-disk file size are shown as separate rows for full transparency.
+        // 2026.12.14.10: TOTAL STORAGE USED = plaintext bytes of the primary data
+        // store (DS → OPFS file) + settings bytes left in localStorage, shown next
+        // to the browser's REAL origin quota from navigator.storage.estimate().
+        // The boot sample is stale by the time Dev Mode opens, so the analyzer
+        // re-samples quota/usage on open and re-renders once. "origin quota" is
+        // browser-reported capacity for this site, not a fixed device disk size.
         function analyzeStorage() {
             const report = document.getElementById('dev-storage-report');
             const st = window.__opfs;
@@ -11231,6 +11231,21 @@
                 if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
                 return n + ' B';
             };
+            // The boot-time estimate is only a starting hint. OPFS writes and the
+            // PWA cache move disk usage, while the browser's origin quota tracks
+            // device free space — a cached GB number looks frozen. Re-sample on a
+            // real Dev Mode open and re-render once with fresh values.
+            if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.estimate === 'function' && !st.estimatePending && (!st.estimateAt || Date.now() - st.estimateAt > 1500)) {
+                st.estimatePending = true;
+                st.estimateAt = Date.now();
+                navigator.storage.estimate().then(function (e2) {
+                    st.quotaBytes = (e2 && e2.quota) || 0;
+                    st.usageBytes = (e2 && e2.usage) || 0;
+                }).catch(function () {}).then(function () {
+                    st.estimatePending = false;
+                    analyzeStorage();
+                });
+            }
             const KEY_DESC = {
                 'lootradar_claimed_v2': 'Your claimed games library (plain JSON, OPFS primary)',
                 'lootradar_publish_dates': 'All apps ever seen in feed — used for date sorting (cumulative, never auto-deleted)',
@@ -11330,7 +11345,7 @@
                 const quotaPct = Math.min((usage / quota) * 100, 100);
                 const quotaPctStr = quotaPct >= 10 ? String(Math.floor(quotaPct))
                     : (quotaPct >= 0.01 ? quotaPct.toFixed(2) : String(quotaPct.toFixed(4)));
-                totalRight = `${totalStr} data · disk ${fmtB(usage)} / ${fmtB(quota)} (${quotaPctStr}%)`;
+                totalRight = `${totalStr} data · disk ${fmtB(usage)} / ${fmtB(quota)} origin quota (${quotaPctStr}%)`;
                 quotaBarColor = quotaPct >= 85 ? 'bg-red-500' : quotaPct >= 70 ? 'bg-yellow-500' : 'bg-green-500';
                 quotaBarWidth = Math.max(quotaPct, 0.5);
                 quotaWarnHtml = quotaPct >= 85 ? `
@@ -15094,7 +15109,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.14.9';
+        window.BUILD_VERSION = '2026.12.14.10';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

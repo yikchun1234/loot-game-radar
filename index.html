@@ -226,15 +226,20 @@
         @keyframes lrWrappedGlow { 0% { background-position: 30% 50%; } 50% { background-position: 70% 50%; } 100% { background-position: 30% 50%; } }
         .lr-wrapped-banner, .dark .lr-wrapped-banner { background-image: linear-gradient(120deg, rgba(234,212,172,0.96), rgba(224,192,148,0.95), rgba(222,184,174,0.95), rgba(234,212,172,0.96)); background-size: 140% 140%; animation: lrWrappedGlow 8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-banner, .dark .lr-wrapped-banner { animation: none; } }
-        /* 2026.12.15.1: the four share-card bubbles float on the live preview only.
-           PNG export redraws an offscreen canvas with the original static bubbles. */
+        /* 2026.12.15.2: four share-card bubbles drift on the live preview only.
+           Each follows a different bounded path (max 18% of its own size from
+           the anchor); PNG export redraws offscreen with static bubbles.
+           2026.12.15.2 speed pass: speed −60% => duration ×2.5 from 3.6–4.5s. */
         .lr-wrapped-orbs { position:absolute; inset:0; z-index:2; overflow:hidden; border-radius:20px; pointer-events:none; }
-        .lr-wrapped-orb { position:absolute; border-radius:9999px; background:rgba(255,255,255,0.07); transform:translate(-50%,-50%); animation:lrWrappedOrb 3.6s ease-in-out infinite; will-change:transform,opacity; }
-        .lr-wrapped-orb:nth-child(1) { left:85.185%; top:6.25%; width:40.741%; aspect-ratio:1; animation-delay:0s; }
-        .lr-wrapped-orb:nth-child(2) { left:11.111%; top:19.792%; width:24.074%; aspect-ratio:1; animation-delay:-1.1s; animation-duration:4.2s; animation-direction:reverse; }
-        .lr-wrapped-orb:nth-child(3) { left:90.741%; top:42.708%; width:31.481%; aspect-ratio:1; animation-delay:-1.9s; animation-duration:3.9s; }
-        .lr-wrapped-orb:nth-child(4) { left:7.407%; top:61.458%; width:37.037%; aspect-ratio:1; animation-delay:-2.7s; animation-duration:4.5s; animation-direction:reverse; }
-        @keyframes lrWrappedOrb { 0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.9; } 50% { transform:translate(-53%,-45%) scale(1.12); opacity:.5; } }
+        .lr-wrapped-orb { position:absolute; border-radius:9999px; background:rgba(255,255,255,0.07); transform:translate(-50%,-50%); animation:lrWrappedOrb1 9s ease-in-out infinite; will-change:transform,opacity; }
+        .lr-wrapped-orb:nth-child(1) { left:85.185%; top:6.25%; width:40.741%; aspect-ratio:1; animation-delay:0s; animation-name:lrWrappedOrb1; }
+        .lr-wrapped-orb:nth-child(2) { left:11.111%; top:19.792%; width:24.074%; aspect-ratio:1; animation-delay:-2.75s; animation-duration:10.5s; animation-direction:reverse; animation-name:lrWrappedOrb2; }
+        .lr-wrapped-orb:nth-child(3) { left:90.741%; top:42.708%; width:31.481%; aspect-ratio:1; animation-delay:-4.75s; animation-duration:9.8s; animation-name:lrWrappedOrb3; }
+        .lr-wrapped-orb:nth-child(4) { left:7.407%; top:61.458%; width:37.037%; aspect-ratio:1; animation-delay:-6.75s; animation-duration:11.3s; animation-direction:reverse; animation-name:lrWrappedOrb4; }
+        @keyframes lrWrappedOrb1 { 0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.9; } 22% { transform:translate(-36%,-61%) scale(1.08); opacity:.62; } 49% { transform:translate(-59%,-33%) scale(1.12); opacity:.5; } 74% { transform:translate(-44%,-41%) scale(1.05); opacity:.72; } }
+        @keyframes lrWrappedOrb2 { 0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.9; } 18% { transform:translate(-66%,-42%) scale(1.11); opacity:.55; } 45% { transform:translate(-39%,-35%) scale(1.06); opacity:.72; } 70% { transform:translate(-33%,-56%) scale(1.12); opacity:.5; } }
+        @keyframes lrWrappedOrb3 { 0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.9; } 27% { transform:translate(-41%,-32%) scale(1.09); opacity:.64; } 53% { transform:translate(-33%,-57%) scale(1.12); opacity:.5; } 79% { transform:translate(-55%,-65%) scale(1.06); opacity:.74; } }
+        @keyframes lrWrappedOrb4 { 0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.9; } 20% { transform:translate(-62%,-66%) scale(1.1); opacity:.57; } 48% { transform:translate(-35%,-59%) scale(1.05); opacity:.72; } 72% { transform:translate(-58%,-36%) scale(1.12); opacity:.5; } }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-orb { animation:none; opacity:.9; } }
 
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
@@ -15150,7 +15155,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.15.1';
+        window.BUILD_VERSION = '2026.12.15.2';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

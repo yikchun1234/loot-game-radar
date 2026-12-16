@@ -50,7 +50,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>LootRadar | Free Games Tracker</title>
     <meta name="description" content="LootRadar tracks free PC games, giveaways and discounts across the Epic Store, Reddit and more, then shows your whole claimed library on an animated globe and stats dashboard.">
-    
+
+    <!-- 2026.12.16.4: minimal SEO — canonical host + share cards + structured data -->
+    <link rel="canonical" href="https://gamelootradar.us.ci/">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LootRadar">
+    <meta property="og:title" content="LootRadar | Free Games Tracker">
+    <meta property="og:description" content="LootRadar tracks free PC games, giveaways and discounts across the Epic Store, Reddit and more, then shows your whole claimed library on an animated globe and stats dashboard.">
+    <meta property="og:url" content="https://gamelootradar.us.ci/">
+    <meta property="og:image" content="https://gamelootradar.us.ci/icon-512.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LootRadar | Free Games Tracker">
+    <meta name="twitter:description" content="LootRadar tracks free PC games, giveaways and discounts across the Epic Store, Reddit and more, then shows your whole claimed library on an animated globe and stats dashboard.">
+    <meta name="twitter:image" content="https://gamelootradar.us.ci/icon-512.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "LootRadar",
+      "url": "https://gamelootradar.us.ci/",
+      "description": "Free PC game giveaways, Android and iOS free apps, plus a permanent claimed-library tracker.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+
     <!-- App Icons / Home Screen Shortcuts -->
     <link rel="icon" href="https://wsrv.nl/?url=https://i.ibb.co/TM0jH5Wz/gamelooticon.png&w=192&h=192&fit=cover&bg=000000&output=png">
     <link rel="apple-touch-icon" href="https://wsrv.nl/?url=https://i.ibb.co/TM0jH5Wz/gamelooticon.png&w=180&h=180&fit=cover&bg=000000&output=png">
@@ -15389,7 +15418,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.16.3';
+        window.BUILD_VERSION = '2026.12.16.4';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

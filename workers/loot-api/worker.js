@@ -16,6 +16,15 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+// 2026.12.16.3: one stalled upstream must never stall the whole feed.
+const UPSTREAM_TIMEOUT_MS = 10000;
+const CHEAPCHARTS_TIMEOUT_MS = 6000;
+function fetchWithTimeout(url, init, ms = UPSTREAM_TIMEOUT_MS) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
 /**
  * Normalize URL to extract app ID for deduplication
  * Converts full URLs to short normalized IDs
@@ -76,7 +85,7 @@ async function fetchRedditDeals() {
 
   for (const sub of subreddits) {
     try {
-      const res = await fetch(`https://www.reddit.com/r/${sub}/new.json?limit=30`, {
+      const res = await fetchWithTimeout(`https://www.reddit.com/r/${sub}/new.json?limit=30`, {
         headers: {
           'User-Agent': 'LootRadar/1.0 (Personal Project)',
         },
@@ -145,7 +154,7 @@ async function fetchRedditRSS() {
 
   for (const sub of subreddits) {
     try {
-      const res = await fetch(`https://www.reddit.com/r/${sub.name}/.rss?limit=50`, {
+      const res = await fetchWithTimeout(`https://www.reddit.com/r/${sub.name}/.rss?limit=50`, {
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         },
@@ -232,7 +241,7 @@ async function fetchRedditRSS() {
  */
 async function fetchEpicFreeGames() {
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       'https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions',
       {
         headers: {
@@ -395,7 +404,7 @@ async function fetchAllGames(params) {
  */
 async function fetchGamerPowerGames() {
   try {
-    const res = await fetch('https://gamerpower.com/api/giveaways', {
+    const res = await fetchWithTimeout('https://gamerpower.com/api/giveaways', {
       headers: { 'User-Agent': 'LootRadar/1.0' },
       cf: { cacheTtl: 600, cacheEverything: true }, // Cache for 10 min
     });
@@ -414,7 +423,7 @@ async function fetchGamerPowerGames() {
  */
 async function fetchAndroidFreeApps() {
   try {
-    const res = await fetch('https://www.app-sales.net/nowfree/', {
+    const res = await fetchWithTimeout('https://www.app-sales.net/nowfree/', {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       },
@@ -478,12 +487,13 @@ async function fetchAndroidFreeApps() {
  */
 async function fetchIOSFreeApps() {
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       'https://buster.cheapcharts.de/v1/OfferList.php?store=itunes&listType=nowfree&country=us&itemType=apps&genreIds=0&quality=hd&sort=latestPricechange&offset=0&limit=50&releaseYear=1900-2026&offers=all&plattform=1&paid=1&priceRange=all',
       {
         headers: { 'User-Agent': 'LootRadar/1.0' },
         cf: { cacheTtl: 7200, cacheEverything: true }, // Cache for 2 hours
-      }
+      },
+      CHEAPCHARTS_TIMEOUT_MS
     );
 
     if (!res.ok) return [];
@@ -513,7 +523,7 @@ async function fetchIOSFreeApps() {
  */
 async function fetchNewMobileLife() {
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       'https://www.newmobilelife.com/category/apps-%e6%83%85%e5%a0%b1/%e9%99%90%e6%99%82%e5%85%8d%e8%b2%bb%e6%83%85%e5%a0%b1/feed/',
       {
         headers: { 'User-Agent': 'LootRadar/1.0 (Personal Project)' },
@@ -643,7 +653,7 @@ async function fetchMrMadFreeApps() {
     ];
     const feedTexts = await Promise.allSettled(
       feedUrls.map((u) =>
-        fetch(u, {
+        fetchWithTimeout(u, {
           headers: { 'User-Agent': 'LootRadar/1.0 (Personal Project)' },
           cf: { cacheTtl: 7200, cacheEverything: true },
         }).then((r) => (r.ok ? r.text() : ''))
@@ -681,7 +691,7 @@ async function fetchMrMadFreeApps() {
     // Step 3: article HTML → first apps.apple.com numeric app id
     const fetched = await Promise.allSettled(
       candidates.map(async (c) => {
-        const res = await fetch(c.link, {
+        const res = await fetchWithTimeout(c.link, {
           headers: { 'User-Agent': 'LootRadar/1.0 (Personal Project)' },
           cf: { cacheTtl: 86400, cacheEverything: true },
         });
@@ -721,7 +731,7 @@ async function fetchMrMadFreeApps() {
       let title = '';
       let image = '';
       try {
-        const pres = await fetch(storeUrl, {
+        const pres = await fetchWithTimeout(storeUrl, {
           headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
           cf: { cacheTtl: 86400, cacheEverything: true },
         });

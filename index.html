@@ -12637,11 +12637,16 @@
                 `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
                 `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
             ];
+            const deadline = Date.now() + 10000; // 2026.12.16.3: total budget across all 3 attempts
             for (const fetchUrl of urlsToTry) {
+                const left = deadline - Date.now();
+                if (left <= 0) break;
+                const ctrl = new AbortController();
+                const timer = setTimeout(function () { ctrl.abort(); }, left);
                 try {
-                    const res = await fetch(fetchUrl);
+                    const res = await fetch(fetchUrl, { signal: ctrl.signal });
                     if (res.ok) return await res.json();
-                } catch (e) {}
+                } catch (e) {} finally { clearTimeout(timer); }
             }
             return null;
         }
@@ -12714,28 +12719,35 @@
                 let publishDates = loadPublishDates();
                 let needsSave = false;
 
-                // Fetch from Worker (Reddit → AppSales/CheapCharts fallback)
-                const workerStart = performance.now();
-                const workerRes = await fetch('https://loot-api.yikchun1234.workers.dev/api/all-games');
-                const workerDuration = Math.round(performance.now() - workerStart);
-                const workerGames = workerRes.ok ? await workerRes.json() : [];
-                const workerSize = JSON.stringify(workerGames).length;
-                logNetworkRequest('loot-api.yikchun1234.workers.dev', workerRes.status, workerSize, workerDuration);
-
-                // Also fetch GamerPower directly (PC games)
-                const gpStart = performance.now();
-                const gpData = await fetchWithFallbacks('https://www.gamerpower.com/api/giveaways');
-                const gpDuration = Math.round(performance.now() - gpStart);
-                let validGpData = [];
-
-                if (gpData && Array.isArray(gpData)) {
-                    validGpData = gpData.filter(game => {
-                        const title = (game.title || '').toLowerCase();
-                        return !title.includes('gamerpower');
-                    });
-                }
-                const gpSize = JSON.stringify(validGpData).length;
-                logNetworkRequest('gamerpower.com/api', gpData ? 200 : 0, gpSize, gpDuration);
+                // 2026.12.16.3: run both network paths together, render only after both settle.
+                const workerPromise = (async function () {
+                    const started = performance.now();
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(function () { ctrl.abort(); }, 10000);
+                    try {
+                        const res = await fetch('https://loot-api.yikchun1234.workers.dev/api/all-games', { signal: ctrl.signal });
+                        const games = res.ok ? await res.json() : [];
+                        const list = Array.isArray(games) ? games : [];
+                        logNetworkRequest('loot-api.yikchun1234.workers.dev', res.status, JSON.stringify(list).length, Math.round(performance.now() - started));
+                        return list;
+                    } catch (e) {
+                        logNetworkRequest('loot-api.yikchun1234.workers.dev', 0, 0, Math.round(performance.now() - started));
+                        return [];
+                    } finally { clearTimeout(timer); }
+                })();
+                const gpPromise = (async function () {
+                    const started = performance.now();
+                    const data = await fetchWithFallbacks('https://www.gamerpower.com/api/giveaways');
+                    let list = [];
+                    if (data && Array.isArray(data)) {
+                        list = data.filter(game => !(String(game.title || '').toLowerCase()).includes('gamerpower'));
+                    }
+                    logNetworkRequest('gamerpower.com/api', data ? 200 : 0, JSON.stringify(list).length, Math.round(performance.now() - started));
+                    return list;
+                })();
+                const settled = await Promise.allSettled([workerPromise, gpPromise]);
+                const workerGames = settled[0].status === 'fulfilled' ? settled[0].value : [];
+                const validGpData = settled[1].status === 'fulfilled' ? settled[1].value : [];
 
                 let allGames = [...workerGames, ...validGpData];
 
@@ -15377,7 +15389,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.16.2';
+        window.BUILD_VERSION = '2026.12.16.3';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

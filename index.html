@@ -242,6 +242,41 @@
         @keyframes lrWrappedOrb4 { 0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.9; } 20% { transform:translate(-62%,-66%) scale(1.1); opacity:.57; } 48% { transform:translate(-35%,-59%) scale(1.05); opacity:.72; } 72% { transform:translate(-58%,-36%) scale(1.12); opacity:.5; } }
         @media (prefers-reduced-motion: reduce) { .lr-wrapped-orb { animation:none; opacity:.9; } }
 
+        /* 2026.12.16.2: user graphics quality. High = original look. Medium =
+           lighter blur + lower canvas DPR. Low = no blur/decorative filters,
+           no Wrapped orb drift, no feed-wave/entrance animation. */
+        html[data-gfx="medium"] .glass-header,
+        html[data-gfx="medium"] .glass-panel { -webkit-backdrop-filter:blur(8px) !important; backdrop-filter:blur(8px) !important; }
+        html[data-gfx="medium"] #feed-search-row.search-row-pinned { -webkit-backdrop-filter:blur(6px) !important; backdrop-filter:blur(6px) !important; }
+        html[data-gfx="medium"] .lr-dd-panel { -webkit-backdrop-filter:blur(8px) !important; backdrop-filter:blur(8px) !important; }
+        html[data-gfx="low"] .glass-header,
+        html[data-gfx="low"] .glass-panel,
+        html[data-gfx="low"] #feed-search-row.search-row-pinned,
+        html[data-gfx="low"] .lr-dd-panel { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+        html[data-gfx="low"] .blur-2xl,
+        html[data-gfx="low"] .blur-xl,
+        html[data-gfx="low"] .blur-lg { filter:none !important; }
+        /* Medium = dashboard (Loot Analytics + globe/charts) motion off, everything
+           else keeps its normal animation. Low = every animation/transition off. */
+        html[data-gfx="medium"] #stats-modal,
+        html[data-gfx="medium"] #stats-modal *,
+        html[data-gfx="medium"] #stats-modal *::before,
+        html[data-gfx="medium"] #stats-modal *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+        html[data-gfx="low"],
+        html[data-gfx="low"] *,
+        html[data-gfx="low"] *::before,
+        html[data-gfx="low"] *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+        html[data-gfx="low"] .lr-wrapped-orbs { display:none !important; }
+        html[data-gfx="low"] .game-card { opacity:1 !important; transform:none !important; }
+        .lr-tour-graphics-tip { border:1px solid rgba(245,158,11,.55); background:rgba(255,251,235,.96); color:#92400e; }
+        .dark .lr-tour-graphics-tip { background:rgba(120,53,15,.28); color:#fcd34d; }
+        #gfx-low-btn[aria-pressed="true"] { border-color:#f59e0b !important; background:#fffbeb !important; color:#92400e !important; }
+        #gfx-medium-btn[aria-pressed="true"] { border-color:#3b82f6 !important; background:#eff6ff !important; color:#1e40af !important; }
+        #gfx-high-btn[aria-pressed="true"] { border-color:#a855f7 !important; background:#faf5ff !important; color:#6b21a8 !important; }
+        .dark #gfx-low-btn[aria-pressed="true"] { background:rgba(120,53,15,.35) !important; color:#fcd34d !important; }
+        .dark #gfx-medium-btn[aria-pressed="true"] { background:rgba(30,64,175,.32) !important; color:#bfdbfe !important; }
+        .dark #gfx-high-btn[aria-pressed="true"] { background:rgba(109,40,217,.32) !important; color:#e9d5ff !important; }
+
         /* ── Wrapped countdown: airport split-flap board (2026.10.14.3, true
            half-flap since 2026.10.14.6) ── Four warm-dark cells (days/hours/
            mins/secs) whose digit is sliced at the seam; on every value change
@@ -1585,6 +1620,29 @@
             </div>
           </div>
 
+          <!-- 2026.12.16.2: graphics quality for slow/old phones -->
+          <div class="glass-panel p-6 rounded-3xl shadow-sm border border-light-border dark:border-gray-800">
+            <h3 class="text-sm font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-2">
+              <i class="ph-fill ph-speedometer text-amber-500"></i>
+              <span id="ui-settings-graphics">Graphics</span>
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3" id="ui-settings-graphics-desc">Lower this if an old phone feels slow. Your games are not affected.</p>
+            <div class="flex gap-2">
+              <button onclick="setGraphicsQuality('low')" id="gfx-low-btn" class="flex-1 flex items-center justify-center gap-1 py-3 rounded-xl border-2 border-light-border dark:border-gray-700 hover:border-amber-400 dark:hover:border-amber-400 transition font-bold text-xs">
+                <i class="ph-fill ph-lightning text-amber-500 text-base"></i>
+                <span id="ui-gfx-low">Low</span>
+              </button>
+              <button onclick="setGraphicsQuality('medium')" id="gfx-medium-btn" class="flex-1 flex items-center justify-center gap-1 py-3 rounded-xl border-2 border-light-border dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-400 transition font-bold text-xs">
+                <i class="ph-fill ph-gauge text-blue-500 text-base"></i>
+                <span id="ui-gfx-medium">Medium</span>
+              </button>
+              <button onclick="setGraphicsQuality('high')" id="gfx-high-btn" class="flex-1 flex items-center justify-center gap-1 py-3 rounded-xl border-2 border-light-border dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-400 transition font-bold text-xs">
+                <i class="ph-fill ph-sparkle text-purple-500 text-base"></i>
+                <span id="ui-gfx-high">High</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Platforms Section (2026.10.05.8: enable toggles) -->
           <div class="glass-panel p-6 rounded-3xl shadow-sm border border-light-border dark:border-gray-800">
             <h3 class="text-sm font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-2">
@@ -2252,6 +2310,28 @@
         Object.assign(i18n.ja, { platTogglesTitle: "プラットフォーム", platTogglesDesc: "オフにすると、そのタブとゲームがフィードから非表示になります。" });
         Object.assign(i18n.ko, { platTogglesTitle: "플랫폼", platTogglesDesc: "끄면 해당 탭과 게임이 피드에서 숨겨집니다." });
         Object.assign(i18n.pt, { platTogglesTitle: "Plataformas", platTogglesDesc: "Desative uma plataforma para ocultar sua aba e seus jogos do feed." });
+
+        // Graphics quality i18n (2026.12.16.2)
+        Object.assign(i18n.en, { settingsGraphics: 'Graphics', settingsGraphicsDesc: 'High shows all effects. Medium turns off dashboard animation. Low turns off every animation. Your games are not affected.', gfxLow: 'Low', gfxMedium: 'Medium', gfxHigh: 'High', tourFeedGraphicsTitle: 'Graphics on slow phones', tourFeedGraphicsBody: 'If the app feels slow, open [[Settings → Graphics]]. Medium stops dashboard motion; Low stops all animation. Your games are not affected.' });
+        Object.assign(i18n['zh-CN'], { settingsGraphics: '画质', settingsGraphicsDesc: 'High 全部特效；Medium 关掉 dashboard 动画；Low 关掉所有动画。游戏数据不受影响。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourFeedGraphicsTitle: '手机卡时的画质', tourFeedGraphicsBody: '如果 app 卡，打开 [[设置 → 画质]]。Medium 关掉 dashboard 动画；Low 关掉所有动画。游戏数据不受影响。' });
+        Object.assign(i18n['zh-TW'], { settingsGraphics: '畫質', settingsGraphicsDesc: 'High 全部特效；Medium 關掉 dashboard 動畫；Low 關掉所有動畫。遊戲資料不受影響。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourFeedGraphicsTitle: '手機卡時的畫質', tourFeedGraphicsBody: '如果 app 卡，打開 [[設定 → 畫質]]。Medium 關掉 dashboard 動畫；Low 關掉所有動畫。遊戲資料不受影響。' });
+        Object.assign(i18n.es, { settingsGraphics: 'Gráficos', settingsGraphicsDesc: 'Alto muestra todos los efectos. Medio desactiva la animación del dashboard. Bajo desactiva toda animación. Tus juegos no cambian.', gfxLow: 'Bajo', gfxMedium: 'Medio', gfxHigh: 'Alto', tourFeedGraphicsTitle: 'Gráficos en móviles lentos', tourFeedGraphicsBody: 'Si la app va lenta, abre [[Ajustes → Gráficos]]. Medio detiene la animación del dashboard; Bajo detiene toda animación. Tus juegos no se alteran.' });
+        Object.assign(i18n.fr, { settingsGraphics: 'Graphismes', settingsGraphicsDesc: 'Élevé garde tous les effets. Moyen désactive l’animation du dashboard. Bas désactive toute animation. Vos jeux ne changent pas.', gfxLow: 'Bas', gfxMedium: 'Moyen', gfxHigh: 'Élevé', tourFeedGraphicsTitle: 'Graphismes sur téléphone lent', tourFeedGraphicsBody: 'Si l’application ralentit, ouvrez [[Réglages → Graphismes]]. Moyen arrête l’animation du dashboard ; Bas arrête toute animation. Vos jeux ne changent pas.' });
+        Object.assign(i18n.de, { settingsGraphics: 'Grafik', settingsGraphicsDesc: 'Hoch zeigt alle Effekte. Mittel schaltet die Dashboard-Animation aus. Niedrig schaltet alle Animationen aus. Deine Spiele bleiben unverändert.', gfxLow: 'Niedrig', gfxMedium: 'Mittel', gfxHigh: 'Hoch', tourFeedGraphicsTitle: 'Grafik bei langsamen Handys', tourFeedGraphicsBody: 'Wenn die App ruckelt, öffne [[Einstellungen → Grafik]]. Mittel stoppt die Dashboard-Bewegung; Niedrig stoppt alle Animationen. Deine Spiele bleiben unverändert.' });
+        Object.assign(i18n.ru, { settingsGraphics: 'Графика', settingsGraphicsDesc: 'Высокий показывает все эффекты. Средний отключает анимацию dashboard. Низкий отключает всю анимацию. Ваши игры не меняются.', gfxLow: 'Низкая', gfxMedium: 'Средняя', gfxHigh: 'Высокая', tourFeedGraphicsTitle: 'Графика на медленном телефоне', tourFeedGraphicsBody: 'Если приложение тормозит, откройте [[Настройки → Графика]]. Средняя останавливает анимацию dashboard; Низкая останавливает всю анимацию. Ваши игры не меняются.' });
+        Object.assign(i18n.ja, { settingsGraphics: '画質', settingsGraphicsDesc: '高はすべての効果を表示します。中は dashboard のアニメーションを off、低はすべてのアニメーションをオフにします。ゲームデータには影響しません。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourFeedGraphicsTitle: '重い端末の画質', tourFeedGraphicsBody: 'アプリが重い場合は [[設定 → 画質]] を開いてください。中は dashboard の動きを停止し、低はすべてのアニメーションを停止します。ゲームデータには影響しません。' });
+        Object.assign(i18n.ko, { settingsGraphics: '그래픽', settingsGraphicsDesc: '높음은 모든 효과를 표시합니다. 보통은 dashboard 애니메이션을 끄고, 낮음은 모든 애니메이션을 끕니다. 게임 데이터에는 영향이 없습니다.', gfxLow: '낮음', gfxMedium: '보통', gfxHigh: '높음', tourFeedGraphicsTitle: '느린 휴대폰의 그래픽', tourFeedGraphicsBody: '앱이 느리면 [[설정 → 그래픽]]을 여세요. 보통은 dashboard 움직임을, 낮음은 모든 애니메이션을 멈춥니다. 게임 데이터에는 영향이 없습니다.' });
+        Object.assign(i18n.pt, { settingsGraphics: 'Gráficos', settingsGraphicsDesc: 'Alto mostra todos os efeitos. Médio desliga a animação do dashboard. Baixo desliga toda a animação. Os seus jogos não mudam.', gfxLow: 'Baixo', gfxMedium: 'Médio', gfxHigh: 'Alto', tourFeedGraphicsTitle: 'Gráficos em telemóvel lento', tourFeedGraphicsBody: 'Se a app estiver lenta, abra [[Definições → Gráficos]]. Médio para o dashboard e Baixo para toda a animação. Os seus jogos não mudam.' });
+        Object.assign(i18n.en, { tourFeedGraphicsTip: 'Slow phone? Settings > Graphics > Low stops all animation.' });
+        Object.assign(i18n['zh-CN'], { tourFeedGraphicsTip: '手机卡？设置 → 画质 → 低，关掉所有动画。' });
+        Object.assign(i18n['zh-TW'], { tourFeedGraphicsTip: '手機卡？設定 → 畫質 → 低，關掉所有動畫。' });
+        Object.assign(i18n.es, { tourFeedGraphicsTip: '¿Teléfono lento? Ajustes > Gráficos > Bajo detiene toda animación.' });
+        Object.assign(i18n.fr, { tourFeedGraphicsTip: 'Téléphone lent ? Réglages > Graphismes > Bas arrête toute animation.' });
+        Object.assign(i18n.de, { tourFeedGraphicsTip: 'Handy langsam? Einstellungen > Grafik > Niedrig stoppt alle Animationen.' });
+        Object.assign(i18n.ru, { tourFeedGraphicsTip: 'Телефон тормозит? Настройки > Графика > Низкая останавливает всю анимацию.' });
+        Object.assign(i18n.ja, { tourFeedGraphicsTip: '端末が重い？ 設定 > 画質 > 低 ですべてのアニメーションを停止。' });
+        Object.assign(i18n.ko, { tourFeedGraphicsTip: '휴대폰이 느리면? 설정 > 그래픽 > 낮음은 모든 애니메이션을 멈춥니다.' });
+        Object.assign(i18n.pt, { tourFeedGraphicsTip: 'Telemóvel lento? Definições > Gráficos > Baixo para toda a animação.' });
 
         // First-run field guide i18n (2026.12.10.1)
         Object.assign(i18n.en, { tourStep: 'Step {n} of {total}', tourNext: 'Next', tourBack: 'Back', tourSkip: 'Skip', tourDone: 'Finish', tourReplay: 'Replay tutorial', tourQuickGuide: 'Quick guide', tourSettingsTitle: 'Settings and language', tourSettingsBody: 'Start here. Change the app language any time — your choice stays on this device.', tourFeedTitle: 'Feed', tourFeedBody: 'Each card is a live free-game deal. Tap Claim to add it to your library; long-press or press Select to change several at once.', tourLibraryTitle: 'Your library', tourLibraryBody: 'Claimed games stay here even after a deal expires. Total games and total saved update automatically.', tourAnalyticsTitle: 'Loot analytics', tourAnalyticsBody: 'See your loot by store, month and price. Loot Wrapped turns your history into a share card.' });
@@ -3090,6 +3170,10 @@
         let state = {
           lang: localStorage.getItem('lang') || detectBrowserLang(),
           theme: localStorage.getItem('theme') || 'dark',
+          // 2026.12.16.2: visual performance preference. High keeps the original
+          // look; medium/low remove progressively heavier effects on old phones.
+          graphics: ['low', 'medium', 'high'].includes(localStorage.getItem('lootradar_graphics_quality'))
+              ? localStorage.getItem('lootradar_graphics_quality') : 'high',
           games: [],
           // 2026.09.03.4: filters restore ONLY when "Remember My Filters" is
           // checked (lootradar_remember_filters = '1'). Default boot = ALL OPEN:
@@ -3129,6 +3213,62 @@
           searchQuery: '',
           libSearch: ''
         };
+
+        // 2026.12.16.2: graphics quality helpers. One root data attribute drives
+        // cheap CSS overrides; JS checks use the functions below so every hot
+        // path (globe DPR, feed wave, Wrapped motion) reads the same preference.
+        const GRAPHICS_KEY = 'lootradar_graphics_quality';
+        function normalizeGraphicsQuality(q) {
+          return (q === 'low' || q === 'medium' || q === 'high') ? q : 'high';
+        }
+        function getGraphicsQuality() {
+          try {
+            const saved = localStorage.getItem(GRAPHICS_KEY);
+            if (['low', 'medium', 'high'].includes(saved)) return saved;
+          } catch (e) {}
+          return (state && state.graphics) ? state.graphics : 'high';
+        }
+        function graphicsDprCap() {
+          const q = getGraphicsQuality();
+          return q === 'low' ? 1 : (q === 'medium' ? 1.5 : 2.5);
+        }
+        function dashboardMotionOff() {
+          const q = getGraphicsQuality();
+          if (q === 'low' || q === 'medium') return true;
+          return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+        window.__lrGraphicsQuality = getGraphicsQuality;
+        window.__lrGraphicsDprCap = graphicsDprCap;
+        window.__lrDashboardMotionOff = dashboardMotionOff;
+        function applyGraphicsQuality(q) {
+          const next = normalizeGraphicsQuality(q == null ? getGraphicsQuality() : q);
+          state.graphics = next;
+          try { document.documentElement.setAttribute('data-gfx', next); } catch (e) {}
+          try { localStorage.setItem(GRAPHICS_KEY, next); } catch (e) {}
+          updateGraphicsButtons();
+          return next;
+        }
+        function setGraphicsQuality(q) {
+          const next = applyGraphicsQuality(q);
+          try { window.dispatchEvent(new CustomEvent('lrgraphicschange', { detail: { quality: next } })); } catch (e) {}
+          return next;
+        }
+        function updateGraphicsButtons() {
+          const q = state.graphics || 'high';
+          const colorMap = {
+            low: ['border-amber-400', 'bg-amber-50', 'dark:bg-amber-900/20'],
+            medium: ['border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20'],
+            high: ['border-purple-400', 'bg-purple-50', 'dark:bg-purple-900/20']
+          };
+          const allColors = colorMap.low.concat(colorMap.medium, colorMap.high);
+          ['low', 'medium', 'high'].forEach(function (level) {
+            const btn = document.getElementById('gfx-' + level + '-btn');
+            if (!btn) return;
+            allColors.forEach(function (cls) { btn.classList.remove(cls); });
+            if (level === q) colorMap[level].forEach(function (cls) { btn.classList.add(cls); });
+            btn.setAttribute('aria-pressed', level === q ? 'true' : 'false');
+          });
+        }
 
         // 2026.11.19.1: fill the DS-backed parts of `state` AFTER initStorageLayer()
         // resolved (snapshot hydrated / migrated / fresh start), then run the
@@ -4030,10 +4170,14 @@
                 canvas.width = 1080; canvas.height = 1920;
                 canvas.style.width = '100%'; canvas.style.borderRadius = '20px';
                 wrap.appendChild(canvas);
-                const orbs = document.createElement('div');
-                orbs.className = 'lr-wrapped-orbs'; orbs.setAttribute('aria-hidden', 'true');
-                orbs.innerHTML = '<span class="lr-wrapped-orb"></span><span class="lr-wrapped-orb"></span><span class="lr-wrapped-orb"></span><span class="lr-wrapped-orb"></span>';
-                wrap.appendChild(orbs);
+                try {
+                  if (typeof window.__lrGraphicsQuality !== 'function' || window.__lrGraphicsQuality() !== 'low') {
+                    const orbs = document.createElement('div');
+                    orbs.className = 'lr-wrapped-orbs'; orbs.setAttribute('aria-hidden', 'true');
+                    orbs.innerHTML = '<span class="lr-wrapped-orb"></span><span class="lr-wrapped-orb"></span><span class="lr-wrapped-orb"></span><span class="lr-wrapped-orb"></span>';
+                    wrap.appendChild(orbs);
+                  }
+                } catch (e) {}
                 if (carousel) carousel.classList.remove('hidden');
                 renderWrappedSlide();
                 if (!wrap.dataset.swipeBound) {
@@ -4102,7 +4246,8 @@
             const sb = card.querySelector('.wcd-face-b .wcd-num');
             const sp = card.querySelector('.wcd-spacer');
             if (!ft || !fb || !st || !sb || !sp) { card.dataset.wcdVal = val; return; }
-            const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+            let reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            try { if (typeof window.__lrGraphicsQuality === 'function' && window.__lrGraphicsQuality() === 'low') reduceMotion = true; } catch (e) {}
             if (card.dataset.wcdBusy === '1' || reduceMotion) {
                 wcdSettled(card, val);
                 return;
@@ -4845,6 +4990,7 @@
               // Merge epic:+gp: pairs of the same game already in the library
               try { migrateCrossSourceDuplicates(); } catch (e) { window.logError('init migrateCrossSourceDuplicates: ' + (e && e.message ? e.message : e), 'storage'); }
 
+              applyGraphicsQuality();
               applyTheme();
               updateLanguageUI();
               updateWalletUI();
@@ -5335,7 +5481,8 @@
         }
 
         function runFeedWave(cards, staggerMs) {
-            if (!cards.length || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+            const lowGfx = typeof window.__lrGraphicsQuality === 'function' && window.__lrGraphicsQuality() === 'low';
+            if (!cards.length || lowGfx || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
             cards.forEach(function (card, i) {
                 if (card._lrWaveTimer) clearTimeout(card._lrWaveTimer);
                 card.style.opacity = '1'; // renderGames seeds opacity:0; fadeUp used to override it
@@ -5832,6 +5979,7 @@
 
           // Update theme button styles
           updateThemeButtons();
+          updateGraphicsButtons();
 
           // 2026.10.05.8: build the platform enable toggles (labels follow the
           // current language, so this re-runs on every open)
@@ -6021,7 +6169,10 @@
             }
             function dimLabel(d) { return d === 'platform' ? (tRef.globeByPlatform || 'Platform') : d === 'store' ? (tRef.globeByStore || 'Store') : (tRef.globeByMonth || 'Month'); }
 
-            function reduceMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+            function reduceMotion() {
+              try { if (typeof window.__lrDashboardMotionOff === 'function' && window.__lrDashboardMotionOff()) return true; } catch (e) {}
+              return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            }
             function escG(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
             function isDark() { return document.documentElement.classList.contains('dark') || document.body.classList.contains('dark'); }
             function hasWebGL() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } }
@@ -7258,7 +7409,8 @@
                 function draw() {
                     const W = container.clientWidth || 300, H = container.clientHeight || 220;
                     if (!W || !H) return;
-                    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+                    const dprCap = typeof window.__lrGraphicsDprCap === 'function' ? window.__lrGraphicsDprCap() : 2.5;
+                    const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
                     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
                     const g = cv.getContext('2d');
                     if (!g) return;
@@ -14461,6 +14613,11 @@
             safeSetText('ui-settings-theme', t.settingsTheme);
             safeSetText('ui-theme-light', t.themeLight);
             safeSetText('ui-theme-dark', t.themeDark);
+            safeSetText('ui-settings-graphics', t.settingsGraphics);
+            safeSetText('ui-settings-graphics-desc', t.settingsGraphicsDesc);
+            safeSetText('ui-gfx-low', t.gfxLow);
+            safeSetText('ui-gfx-medium', t.gfxMedium);
+            safeSetText('ui-gfx-high', t.gfxHigh);
             safeSetText('ui-settings-sync', t.settingsSync);
             safeSetText('ui-settings-sync-desc', t.settingsSyncDesc);
             // 2026.10.05.8: platform enable toggles (rebuild so Prime/Ubisoft/
@@ -14736,6 +14893,24 @@
               return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
           };
+          const GFX_TIP_ID = 'lr-tour-gfx-tip';
+          function ensureGfxTip() {
+            const row = document.getElementById('feed-search-row');
+            if (!row) return null;
+            let tip = document.getElementById(GFX_TIP_ID);
+            if (tip) return tip;
+            tip = document.createElement('div');
+            tip.id = GFX_TIP_ID;
+            tip.className = 'lr-tour-graphics-tip mx-4 sm:mx-6 lg:mx-8 mt-2 rounded-2xl px-3 py-2 text-xs font-bold flex items-center gap-2 pointer-events-none';
+            tip.setAttribute('data-lr-tour-demo', '1');
+            tip.innerHTML = '<i class="ph-fill ph-speedometer text-amber-500 text-sm"></i><span>' + escDemo(tr().tourFeedGraphicsTip || 'Slow phone? Settings > Graphics > Low.') + '</span>';
+            row.parentNode.insertBefore(tip, row.nextSibling);
+            return tip;
+          }
+          function removeGfxTip() {
+            const tip = document.getElementById(GFX_TIP_ID);
+            if (tip && tip.parentNode) tip.parentNode.removeChild(tip);
+          }
           function demoCardHtml() {
             const t = tr();
             return '<div class="relative h-44 md:h-48 overflow-hidden flex-shrink-0" style="background:linear-gradient(135deg,#fde68a 0%,#fb7185 100%);">' +
@@ -14793,6 +14968,7 @@
           function removeDemo() {
             const card = document.getElementById(DEMO_ID);
             if (card && card.parentNode) card.parentNode.removeChild(card);
+            removeGfxTip();
             closeDemoStatus();
             removeDemoClaim();
             setLibraryReadOnly(false);
@@ -14910,11 +15086,12 @@
             },
             {
               id: 'feed',
-              prepare: function () { closeAll(); const app = document.getElementById('app-container'); if (app) app.scrollTop = 0; return delay(430); },
+              prepare: function () { closeAll(); const app = document.getElementById('app-container'); if (app) app.scrollTop = 0; ensureGfxTip(); return delay(430); },
               focuses: [
                 { id: 'tabs', target: function () { return document.getElementById('platform-tabs') || document.getElementById('feed-search-row'); } },
                 { id: 'filter', target: function () { return feedFilterSpot(); } },
                 { id: 'select', target: function () { return feedSelectSpot(); } },
+                { id: 'graphics', target: function () { return document.getElementById(GFX_TIP_ID) || ensureGfxTip(); } },
                 { id: 'status', target: function () { return (demo.statusOpen ? document.getElementById('delete-confirm-modal') : null) || document.getElementById('lr-tour-demo-pencil') || document.getElementById(DEMO_ID); } },
                 { id: 'claim', target: function () { return document.getElementById('lr-tour-demo-toast') || document.getElementById('lr-tour-demo-claim') || document.getElementById(DEMO_ID); } },
                 { id: 'claimStatus', target: function () { return (demo.statusOpen ? document.getElementById('delete-confirm-modal') : null) || document.getElementById('lr-tour-demo-toast') || document.getElementById(DEMO_ID); } }
@@ -15180,6 +15357,7 @@
             get focusIndex() { return tour.focusIndex; },
             get focusCount() { return steps[tour.index] ? steps[tour.index].focuses.length : 0; },
             demoCardId: DEMO_ID,
+            graphicsTipId: GFX_TIP_ID,
             demoActive: function () { return !!document.getElementById(DEMO_ID); },
             key: KEY,
             stepIds: steps.map(function (s) { return s.id; }),
@@ -15199,7 +15377,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.16.1';
+        window.BUILD_VERSION = '2026.12.16.2';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

@@ -291,6 +291,10 @@
         html[data-gfx="medium"] #stats-modal *,
         html[data-gfx="medium"] #stats-modal *::before,
         html[data-gfx="medium"] #stats-modal *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+        /* Medium also freezes decorative infinite loops outside the dashboard.
+           One-shot feedback motion (toast, modal, card, feed wave, countdown flip) stays. */
+        html[data-gfx="medium"] .lr-wrapped-orb { animation:none !important; opacity:.9 !important; transform:translate(-50%,-50%) !important; will-change:auto !important; }
+        html[data-gfx="medium"] .lr-wrapped-banner { animation:none !important; background-position:50% 50% !important; }
         html[data-gfx="low"],
         html[data-gfx="low"] *,
         html[data-gfx="low"] *::before,
@@ -15418,7 +15422,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.16.4';
+        window.BUILD_VERSION = '2026.12.16.5';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

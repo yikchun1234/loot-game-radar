@@ -1,4 +1,4 @@
-// graphics_test.js — user graphics quality guard (2026.12.16.2)
+// graphics_test.js — user graphics quality guard (2026.12.23.1)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -13,7 +13,7 @@ function check(name, ok, detail) {
 }
 function count(needle) { return html.split(needle).length - 1; }
 
-check('BUILD_VERSION 2026.12.16.2', html.includes("window.BUILD_VERSION = '2026.12.16.2';"));
+check('BUILD_VERSION 2026.12.23.1', html.includes("window.BUILD_VERSION = '2026.12.23.1';"));
 check('graphics state initializer', html.includes("graphics: ['low', 'medium', 'high'].includes(localStorage.getItem('lootradar_graphics_quality'))"));
 check('graphics key constant', html.includes("const GRAPHICS_KEY = 'lootradar_graphics_quality';"));
 check('getGraphicsQuality exposed', html.includes('window.__lrGraphicsQuality = getGraphicsQuality;'));
@@ -27,6 +27,7 @@ check('CSS low blur gate', html.includes('html[data-gfx="low"] .glass-panel'));
 check('CSS medium dashboard animations off', html.includes('html[data-gfx="medium"] #stats-modal') && html.includes('html[data-gfx="medium"] #stats-modal *::after'));
 check('CSS low every animation off', html.includes('html[data-gfx="low"],') && html.includes('html[data-gfx="low"] *::after'));
 check('CSS low orbs off', html.includes('html[data-gfx="low"] .lr-wrapped-orbs { display:none !important; }'));
+check('CSS medium freezes wrapped decor', html.includes('html[data-gfx="medium"] .lr-wrapped-orb { animation:none !important;') && html.includes('html[data-gfx="medium"] .lr-wrapped-banner { animation:none !important;') && html.includes('will-change:auto !important;'));
 check('CSS low feed stays visible', html.includes('html[data-gfx="low"] .game-card { opacity:1 !important; transform:none !important; }'));
 check('globe DPR uses cap', html.includes('typeof window.__lrGraphicsDprCap === \'function\' ? window.__lrGraphicsDprCap() : 2.5'));
 check('dashboard motion helper exposed', html.includes('window.__lrDashboardMotionOff = dashboardMotionOff;'));

@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Workers-API-orange?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
   <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
   <img src="https://img.shields.io/badge/License-PolyForm_NC_1.0.0-yellow.svg?style=for-the-badge" alt="License: PolyForm Noncommercial 1.0.0">
-  <img src="https://img.shields.io/badge/version-2026.12.16.5-blue?style=for-the-badge" alt="Current version">
+  <img src="https://img.shields.io/badge/version-2026.12.23.1-blue?style=for-the-badge" alt="Current version">
 
   <br><br>
 

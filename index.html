@@ -301,8 +301,6 @@
         html[data-gfx="low"] *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
         html[data-gfx="low"] .lr-wrapped-orbs { display:none !important; }
         html[data-gfx="low"] .game-card { opacity:1 !important; transform:none !important; }
-        .lr-tour-graphics-tip { border:1px solid rgba(245,158,11,.55); background:rgba(255,251,235,.96); color:#92400e; }
-        .dark .lr-tour-graphics-tip { background:rgba(120,53,15,.28); color:#fcd34d; }
         #gfx-low-btn[aria-pressed="true"] { border-color:#f59e0b !important; background:#fffbeb !important; color:#92400e !important; }
         #gfx-medium-btn[aria-pressed="true"] { border-color:#3b82f6 !important; background:#eff6ff !important; color:#1e40af !important; }
         #gfx-high-btn[aria-pressed="true"] { border-color:#a855f7 !important; background:#faf5ff !important; color:#6b21a8 !important; }
@@ -1654,7 +1652,7 @@
           </div>
 
           <!-- 2026.12.16.2: graphics quality for slow/old phones -->
-          <div class="glass-panel p-6 rounded-3xl shadow-sm border border-light-border dark:border-gray-800">
+          <div id="settings-graphics-panel" class="glass-panel p-6 rounded-3xl shadow-sm border border-light-border dark:border-gray-800">
             <h3 class="text-sm font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-2">
               <i class="ph-fill ph-speedometer text-amber-500"></i>
               <span id="ui-settings-graphics">Graphics</span>
@@ -2230,16 +2228,16 @@
         Object.assign(i18n.pt, { bsDesc: "Escolha um status para estes itens: eles permanecem no feed e podem ser alterados a qualquer momento." });
 
         // --- INJECT STATS MODAL TRANSLATIONS ---
-        Object.assign(i18n.en, { statsTitle: "Loot Analytics", statsEmpty: "Claim some games to generate your analytics!", statsPlatform: "Loot by Platform", statsActivity: "Looting Activity (Monthly)", statsWealth: "Lifetime Wealth Generated", statsGames: "Games", statsSaved: "Saved", statsDate: "Date" });
-        Object.assign(i18n['zh-CN'], { statsTitle: "白嫖数据统计", statsEmpty: "领取一些游戏来生成您的数据分析吧！", statsPlatform: "各平台战利品", statsActivity: "白嫖活跃度（每月）", statsWealth: "累计创造的财富", statsGames: "款游戏", statsSaved: "已省", statsDate: "日期" });
-        Object.assign(i18n['zh-TW'], { statsTitle: "白嫖資料統計", statsEmpty: "領取一些遊戲來產生您的資料分析吧！", statsPlatform: "各平台戰利品", statsActivity: "白嫖活躍度（每月）", statsWealth: "累計創造的財富", statsGames: "款遊戲", statsSaved: "已省", statsDate: "日期" });
-        Object.assign(i18n.es, { statsTitle: "Análisis de Botín", statsEmpty: "¡Reclama algunos juegos para generar tus análisis!", statsPlatform: "Botín por Plataforma", statsActivity: "Actividad (Mensual)", statsWealth: "Riqueza Total Generada", statsGames: "Juegos", statsSaved: "Ahorrado", statsDate: "Fecha" });
-        Object.assign(i18n.fr, { statsTitle: "Analyse du Butin", statsEmpty: "Réclamez des jeux pour générer vos analyses !", statsPlatform: "Butin par Plateforme", statsActivity: "Activité (Mensuelle)", statsWealth: "Richesse Totale Générée", statsGames: "Jeux", statsSaved: "Économisé", statsDate: "Date" });
-        Object.assign(i18n.de, { statsTitle: "Loot-Analyse", statsEmpty: "Hol dir Spiele, um deine Analysen zu generieren!", statsPlatform: "Loot nach Plattform", statsActivity: "Aktivität (Monatlich)", statsWealth: "Generiertes Gesamtvermögen", statsGames: "Spiele", statsSaved: "Gespart", statsDate: "Datum" });
-        Object.assign(i18n.ru, { statsTitle: "Аналитика лута", statsEmpty: "Получите игры, чтобы сгенерировать аналитику!", statsPlatform: "Лут по платформам", statsActivity: "Активность (ежемесячно)", statsWealth: "Общее сэкономленное состояние", statsGames: "Игры", statsSaved: "Сэкономлено", statsDate: "Дата" });
-        Object.assign(i18n.ja, { statsTitle: "ルート分析", statsEmpty: "ゲームを取得して分析データを生成しましょう！", statsPlatform: "プラットフォーム別", statsActivity: "取得アクティビティ（月別）", statsWealth: "生涯の節約総額", statsGames: "ゲーム", statsSaved: "節約額", statsDate: "日付" });
-        Object.assign(i18n.ko, { statsTitle: "전리품 분석", statsEmpty: "분석을 생성하려면 게임을 획득하세요!", statsPlatform: "플랫폼별 전리품", statsActivity: "획득 활동 (월별)", statsWealth: "평생 창출된 부", statsGames: "게임", statsSaved: "절약", statsDate: "날짜" });
-        Object.assign(i18n.pt, { statsTitle: "Análise de Loot", statsEmpty: "Resgate jogos para gerar suas análises!", statsPlatform: "Loot por Plataforma", statsActivity: "Atividade (Mensal)", statsWealth: "Riqueza Total Gerada", statsGames: "Jogos", statsSaved: "Economizado", statsDate: "Data" });
+        Object.assign(i18n.en, { statsTitle: "Loot Analytics", statsEmpty: "Claim some games to generate your analytics!", statsPlatform: "Loot by Platform", statsActivity: "Looting Activity (Monthly)", statsWealth: "Lifetime Wealth Generated", statsWealthYear: "Wealth Generated", statsGames: "Games", statsSaved: "Saved", statsDate: "Date" });
+        Object.assign(i18n['zh-CN'], { statsTitle: "白嫖数据统计", statsEmpty: "领取一些游戏来生成您的数据分析吧！", statsPlatform: "各平台战利品", statsActivity: "白嫖活跃度（每月）", statsWealth: "累计创造的财富", statsWealthYear: "当年创造的财富", statsGames: "款游戏", statsSaved: "已省", statsDate: "日期" });
+        Object.assign(i18n['zh-TW'], { statsTitle: "白嫖資料統計", statsEmpty: "領取一些遊戲來產生您的資料分析吧！", statsPlatform: "各平台戰利品", statsActivity: "白嫖活躍度（每月）", statsWealth: "累計創造的財富", statsWealthYear: "當年創造的財富", statsGames: "款遊戲", statsSaved: "已省", statsDate: "日期" });
+        Object.assign(i18n.es, { statsTitle: "Análisis de Botín", statsEmpty: "¡Reclama algunos juegos para generar tus análisis!", statsPlatform: "Botín por Plataforma", statsActivity: "Actividad (Mensual)", statsWealth: "Riqueza Total Generada", statsWealthYear: "Riqueza Generada", statsGames: "Juegos", statsSaved: "Ahorrado", statsDate: "Fecha" });
+        Object.assign(i18n.fr, { statsTitle: "Analyse du Butin", statsEmpty: "Réclamez des jeux pour générer vos analyses !", statsPlatform: "Butin par Plateforme", statsActivity: "Activité (Mensuelle)", statsWealth: "Richesse Totale Générée", statsWealthYear: "Richesse Générée", statsGames: "Jeux", statsSaved: "Économisé", statsDate: "Date" });
+        Object.assign(i18n.de, { statsTitle: "Loot-Analyse", statsEmpty: "Hol dir Spiele, um deine Analysen zu generieren!", statsPlatform: "Loot nach Plattform", statsActivity: "Aktivität (Monatlich)", statsWealth: "Generiertes Gesamtvermögen", statsWealthYear: "Generiertes Vermögen", statsGames: "Spiele", statsSaved: "Gespart", statsDate: "Datum" });
+        Object.assign(i18n.ru, { statsTitle: "Аналитика лута", statsEmpty: "Получите игры, чтобы сгенерировать аналитику!", statsPlatform: "Лут по платформам", statsActivity: "Активность (ежемесячно)", statsWealth: "Общее сэкономленное состояние", statsWealthYear: "Сэкономлено за год", statsGames: "Игры", statsSaved: "Сэкономлено", statsDate: "Дата" });
+        Object.assign(i18n.ja, { statsTitle: "ルート分析", statsEmpty: "ゲームを取得して分析データを生成しましょう！", statsPlatform: "プラットフォーム別", statsActivity: "取得アクティビティ（月別）", statsWealth: "生涯の節約総額", statsWealthYear: "当年の節約総額", statsGames: "ゲーム", statsSaved: "節約額", statsDate: "日付" });
+        Object.assign(i18n.ko, { statsTitle: "전리품 분석", statsEmpty: "분석을 생성하려면 게임을 획득하세요!", statsPlatform: "플랫폼별 전리품", statsActivity: "획득 활동 (월별)", statsWealth: "평생 창출된 부", statsWealthYear: "해당 연도 창출액", statsGames: "게임", statsSaved: "절약", statsDate: "날짜" });
+        Object.assign(i18n.pt, { statsTitle: "Análise de Loot", statsEmpty: "Resgate jogos para gerar suas análises!", statsPlatform: "Loot por Plataforma", statsActivity: "Atividade (Mensal)", statsWealth: "Riqueza Total Gerada", statsWealthYear: "Riqueza Gerada", statsGames: "Jogos", statsSaved: "Economizado", statsDate: "Data" });
 
         // New analytics i18n keys
         Object.assign(i18n.en, { avgClaimValue: "Avg Claim Value", claimHeatmap: "Claim Time Heatmap", releaseHeatmap: "Release Time Heatmap", less: "Less", more: "More", top10Expensive: "Top 10 Most Valuable Claims", priceDistribution: "Price Distribution", trendComparison: "Trend Comparison", trendGrowth: "growth", trendSlight: "slight change", trendStable: "stable", trendDecline: "decline", trendGames: "Games", trendSavings: "Savings", thisMonth: "This Month", prevMonth: "Last Month", reactionTime: "Avg Reaction Time", reactionDesc: "publish → claim", bestHaul: "Best Haul Day", monthlySavings: "Monthly Savings", removalReasons: "Removal Reasons", removed: "removed", noRemovals: "No removed items yet.", gamerProfile: "Gamer Profile", profileSpeed: "Speed", profileValue: "Value", profileConsistency: "Consistency", profileDiversity: "Diversity", profileVolume: "Volume", speedDistribution: "Claim Speed", speedBucket1: "< 1 hour", speedBucket2: "1-24 hours", speedBucket3: "1-3 days", speedBucket4: "3+ days" });
@@ -2345,26 +2343,16 @@
         Object.assign(i18n.pt, { platTogglesTitle: "Plataformas", platTogglesDesc: "Desative uma plataforma para ocultar sua aba e seus jogos do feed." });
 
         // Graphics quality i18n (2026.12.16.2)
-        Object.assign(i18n.en, { settingsGraphics: 'Graphics', settingsGraphicsDesc: 'High shows all effects. Medium turns off dashboard animation. Low turns off every animation. Your games are not affected.', gfxLow: 'Low', gfxMedium: 'Medium', gfxHigh: 'High', tourFeedGraphicsTitle: 'Graphics on slow phones', tourFeedGraphicsBody: 'If the app feels slow, open [[Settings → Graphics]]. Medium stops dashboard motion; Low stops all animation. Your games are not affected.' });
-        Object.assign(i18n['zh-CN'], { settingsGraphics: '画质', settingsGraphicsDesc: 'High 全部特效；Medium 关掉 dashboard 动画；Low 关掉所有动画。游戏数据不受影响。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourFeedGraphicsTitle: '手机卡时的画质', tourFeedGraphicsBody: '如果 app 卡，打开 [[设置 → 画质]]。Medium 关掉 dashboard 动画；Low 关掉所有动画。游戏数据不受影响。' });
-        Object.assign(i18n['zh-TW'], { settingsGraphics: '畫質', settingsGraphicsDesc: 'High 全部特效；Medium 關掉 dashboard 動畫；Low 關掉所有動畫。遊戲資料不受影響。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourFeedGraphicsTitle: '手機卡時的畫質', tourFeedGraphicsBody: '如果 app 卡，打開 [[設定 → 畫質]]。Medium 關掉 dashboard 動畫；Low 關掉所有動畫。遊戲資料不受影響。' });
-        Object.assign(i18n.es, { settingsGraphics: 'Gráficos', settingsGraphicsDesc: 'Alto muestra todos los efectos. Medio desactiva la animación del dashboard. Bajo desactiva toda animación. Tus juegos no cambian.', gfxLow: 'Bajo', gfxMedium: 'Medio', gfxHigh: 'Alto', tourFeedGraphicsTitle: 'Gráficos en móviles lentos', tourFeedGraphicsBody: 'Si la app va lenta, abre [[Ajustes → Gráficos]]. Medio detiene la animación del dashboard; Bajo detiene toda animación. Tus juegos no se alteran.' });
-        Object.assign(i18n.fr, { settingsGraphics: 'Graphismes', settingsGraphicsDesc: 'Élevé garde tous les effets. Moyen désactive l’animation du dashboard. Bas désactive toute animation. Vos jeux ne changent pas.', gfxLow: 'Bas', gfxMedium: 'Moyen', gfxHigh: 'Élevé', tourFeedGraphicsTitle: 'Graphismes sur téléphone lent', tourFeedGraphicsBody: 'Si l’application ralentit, ouvrez [[Réglages → Graphismes]]. Moyen arrête l’animation du dashboard ; Bas arrête toute animation. Vos jeux ne changent pas.' });
-        Object.assign(i18n.de, { settingsGraphics: 'Grafik', settingsGraphicsDesc: 'Hoch zeigt alle Effekte. Mittel schaltet die Dashboard-Animation aus. Niedrig schaltet alle Animationen aus. Deine Spiele bleiben unverändert.', gfxLow: 'Niedrig', gfxMedium: 'Mittel', gfxHigh: 'Hoch', tourFeedGraphicsTitle: 'Grafik bei langsamen Handys', tourFeedGraphicsBody: 'Wenn die App ruckelt, öffne [[Einstellungen → Grafik]]. Mittel stoppt die Dashboard-Bewegung; Niedrig stoppt alle Animationen. Deine Spiele bleiben unverändert.' });
-        Object.assign(i18n.ru, { settingsGraphics: 'Графика', settingsGraphicsDesc: 'Высокий показывает все эффекты. Средний отключает анимацию dashboard. Низкий отключает всю анимацию. Ваши игры не меняются.', gfxLow: 'Низкая', gfxMedium: 'Средняя', gfxHigh: 'Высокая', tourFeedGraphicsTitle: 'Графика на медленном телефоне', tourFeedGraphicsBody: 'Если приложение тормозит, откройте [[Настройки → Графика]]. Средняя останавливает анимацию dashboard; Низкая останавливает всю анимацию. Ваши игры не меняются.' });
-        Object.assign(i18n.ja, { settingsGraphics: '画質', settingsGraphicsDesc: '高はすべての効果を表示します。中は dashboard のアニメーションを off、低はすべてのアニメーションをオフにします。ゲームデータには影響しません。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourFeedGraphicsTitle: '重い端末の画質', tourFeedGraphicsBody: 'アプリが重い場合は [[設定 → 画質]] を開いてください。中は dashboard の動きを停止し、低はすべてのアニメーションを停止します。ゲームデータには影響しません。' });
-        Object.assign(i18n.ko, { settingsGraphics: '그래픽', settingsGraphicsDesc: '높음은 모든 효과를 표시합니다. 보통은 dashboard 애니메이션을 끄고, 낮음은 모든 애니메이션을 끕니다. 게임 데이터에는 영향이 없습니다.', gfxLow: '낮음', gfxMedium: '보통', gfxHigh: '높음', tourFeedGraphicsTitle: '느린 휴대폰의 그래픽', tourFeedGraphicsBody: '앱이 느리면 [[설정 → 그래픽]]을 여세요. 보통은 dashboard 움직임을, 낮음은 모든 애니메이션을 멈춥니다. 게임 데이터에는 영향이 없습니다.' });
-        Object.assign(i18n.pt, { settingsGraphics: 'Gráficos', settingsGraphicsDesc: 'Alto mostra todos os efeitos. Médio desliga a animação do dashboard. Baixo desliga toda a animação. Os seus jogos não mudam.', gfxLow: 'Baixo', gfxMedium: 'Médio', gfxHigh: 'Alto', tourFeedGraphicsTitle: 'Gráficos em telemóvel lento', tourFeedGraphicsBody: 'Se a app estiver lenta, abra [[Definições → Gráficos]]. Médio para o dashboard e Baixo para toda a animação. Os seus jogos não mudam.' });
-        Object.assign(i18n.en, { tourFeedGraphicsTip: 'Slow phone? Settings > Graphics > Low stops all animation.' });
-        Object.assign(i18n['zh-CN'], { tourFeedGraphicsTip: '手机卡？设置 → 画质 → 低，关掉所有动画。' });
-        Object.assign(i18n['zh-TW'], { tourFeedGraphicsTip: '手機卡？設定 → 畫質 → 低，關掉所有動畫。' });
-        Object.assign(i18n.es, { tourFeedGraphicsTip: '¿Teléfono lento? Ajustes > Gráficos > Bajo detiene toda animación.' });
-        Object.assign(i18n.fr, { tourFeedGraphicsTip: 'Téléphone lent ? Réglages > Graphismes > Bas arrête toute animation.' });
-        Object.assign(i18n.de, { tourFeedGraphicsTip: 'Handy langsam? Einstellungen > Grafik > Niedrig stoppt alle Animationen.' });
-        Object.assign(i18n.ru, { tourFeedGraphicsTip: 'Телефон тормозит? Настройки > Графика > Низкая останавливает всю анимацию.' });
-        Object.assign(i18n.ja, { tourFeedGraphicsTip: '端末が重い？ 設定 > 画質 > 低 ですべてのアニメーションを停止。' });
-        Object.assign(i18n.ko, { tourFeedGraphicsTip: '휴대폰이 느리면? 설정 > 그래픽 > 낮음은 모든 애니메이션을 멈춥니다.' });
-        Object.assign(i18n.pt, { tourFeedGraphicsTip: 'Telemóvel lento? Definições > Gráficos > Baixo para toda a animação.' });
+        Object.assign(i18n.en, { settingsGraphics: 'Graphics', settingsGraphicsDesc: 'High shows all effects. Medium turns off dashboard animation. Low turns off every animation. Your games are not affected.', gfxLow: 'Low', gfxMedium: 'Medium', gfxHigh: 'High', tourSettingsGraphicsTitle: 'Graphics on slow phones', tourSettingsGraphicsBody: 'If the app feels slow, choose [[Low / Medium / High]] here. Medium stops dashboard motion; Low stops all animation. Your games are not affected.' });
+        Object.assign(i18n['zh-CN'], { settingsGraphics: '画质', settingsGraphicsDesc: 'High 全部特效；Medium 关掉 dashboard 动画；Low 关掉所有动画。游戏数据不受影响。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourSettingsGraphicsTitle: '手机卡时的画质', tourSettingsGraphicsBody: '如果 app 卡，在这里选 [[低 / 中 / 高]]。Medium 关掉 dashboard 动画；Low 关掉所有动画。游戏数据不受影响。' });
+        Object.assign(i18n['zh-TW'], { settingsGraphics: '畫質', settingsGraphicsDesc: 'High 全部特效；Medium 關掉 dashboard 動畫；Low 關掉所有動畫。遊戲資料不受影響。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourSettingsGraphicsTitle: '手機卡時的畫質', tourSettingsGraphicsBody: '如果 app 卡，在這裡選 [[低 / 中 / 高]]。Medium 關掉 dashboard 動畫；Low 關掉所有動畫。遊戲資料不受影響。' });
+        Object.assign(i18n.es, { settingsGraphics: 'Gráficos', settingsGraphicsDesc: 'Alto muestra todos los efectos. Medio desactiva la animación del dashboard. Bajo desactiva toda animación. Tus juegos no cambian.', gfxLow: 'Bajo', gfxMedium: 'Medio', gfxHigh: 'Alto', tourSettingsGraphicsTitle: 'Gráficos en móviles lentos', tourSettingsGraphicsBody: 'Si la app va lenta, elige [[Bajo / Medio / Alto]] aquí. Medio detiene la animación del dashboard; Bajo detiene toda animación. Tus juegos no se alteran.' });
+        Object.assign(i18n.fr, { settingsGraphics: 'Graphismes', settingsGraphicsDesc: 'Élevé garde tous les effets. Moyen désactive l’animation du dashboard. Bas désactive toute animation. Vos jeux ne changent pas.', gfxLow: 'Bas', gfxMedium: 'Moyen', gfxHigh: 'Élevé', tourSettingsGraphicsTitle: 'Graphismes sur téléphone lent', tourSettingsGraphicsBody: 'Si l’application ralentit, choisissez [[Bas / Moyen / Élevé]] ici. Moyen arrête l’animation du dashboard ; Bas arrête toute animation. Vos jeux ne changent pas.' });
+        Object.assign(i18n.de, { settingsGraphics: 'Grafik', settingsGraphicsDesc: 'Hoch zeigt alle Effekte. Mittel schaltet die Dashboard-Animation aus. Niedrig schaltet alle Animationen aus. Deine Spiele bleiben unverändert.', gfxLow: 'Niedrig', gfxMedium: 'Mittel', gfxHigh: 'Hoch', tourSettingsGraphicsTitle: 'Grafik bei langsamen Handys', tourSettingsGraphicsBody: 'Wenn die App ruckelt, wähle hier [[Niedrig / Mittel / Hoch]]. Mittel stoppt die Dashboard-Bewegung; Niedrig stoppt alle Animationen. Deine Spiele bleiben unverändert.' });
+        Object.assign(i18n.ru, { settingsGraphics: 'Графика', settingsGraphicsDesc: 'Высокий показывает все эффекты. Средний отключает анимацию dashboard. Низкий отключает всю анимацию. Ваши игры не меняются.', gfxLow: 'Низкая', gfxMedium: 'Средняя', gfxHigh: 'Высокая', tourSettingsGraphicsTitle: 'Графика на медленном телефоне', tourSettingsGraphicsBody: 'Если приложение тормозит, выберите здесь [[Низкая / Средняя / Высокая]]. Средняя останавливает анимацию dashboard; Низкая останавливает всю анимацию. Ваши игры не меняются.' });
+        Object.assign(i18n.ja, { settingsGraphics: '画質', settingsGraphicsDesc: '高はすべての効果を表示します。中は dashboard のアニメーションを off、低はすべてのアニメーションをオフにします。ゲームデータには影響しません。', gfxLow: '低', gfxMedium: '中', gfxHigh: '高', tourSettingsGraphicsTitle: '重い端末の画質', tourSettingsGraphicsBody: 'アプリが重い場合は、ここで [[低 / 中 / 高]] を選んでください。中は dashboard の動きを停止し、低はすべてのアニメーションを停止します。ゲームデータには影響しません。' });
+        Object.assign(i18n.ko, { settingsGraphics: '그래픽', settingsGraphicsDesc: '높음은 모든 효과를 표시합니다. 보통은 dashboard 애니메이션을 끄고, 낮음은 모든 애니메이션을 끕니다. 게임 데이터에는 영향이 없습니다.', gfxLow: '낮음', gfxMedium: '보통', gfxHigh: '높음', tourSettingsGraphicsTitle: '느린 휴대폰의 그래픽', tourSettingsGraphicsBody: '앱이 느리면 여기서 [[낮음 / 보통 / 높음]]을 고르세요. 보통은 dashboard 움직임을, 낮음은 모든 애니메이션을 멈춥니다. 게임 데이터에는 영향이 없습니다.' });
+        Object.assign(i18n.pt, { settingsGraphics: 'Gráficos', settingsGraphicsDesc: 'Alto mostra todos os efeitos. Médio desliga a animação do dashboard. Baixo desliga toda a animação. Os seus jogos não mudam.', gfxLow: 'Baixo', gfxMedium: 'Médio', gfxHigh: 'Alto', tourSettingsGraphicsTitle: 'Gráficos em telemóvel lento', tourSettingsGraphicsBody: 'Se a app estiver lenta, escolha [[Baixo / Médio / Alto]] aqui. Médio para o dashboard e Baixo para toda a animação. Os seus jogos não mudam.' });
 
         // First-run field guide i18n (2026.12.10.1)
         Object.assign(i18n.en, { tourStep: 'Step {n} of {total}', tourNext: 'Next', tourBack: 'Back', tourSkip: 'Skip', tourDone: 'Finish', tourReplay: 'Replay tutorial', tourQuickGuide: 'Quick guide', tourSettingsTitle: 'Settings and language', tourSettingsBody: 'Start here. Change the app language any time — your choice stays on this device.', tourFeedTitle: 'Feed', tourFeedBody: 'Each card is a live free-game deal. Tap Claim to add it to your library; long-press or press Select to change several at once.', tourLibraryTitle: 'Your library', tourLibraryBody: 'Claimed games stay here even after a deal expires. Total games and total saved update automatically.', tourAnalyticsTitle: 'Loot analytics', tourAnalyticsBody: 'See your loot by store, month and price. Loot Wrapped turns your history into a share card.' });
@@ -8009,23 +7997,70 @@
             return { onStatsRendered, mountMini, openFullscreen, destroy };
         })();
 
+        // 2026.12.28.1: Loot Analytics year scope. Derived purely from local
+        // claim dates — no schema change, no wallet write, Wrapped untouched.
+        window.__lrAnalyticsScopeInfo = function (claimedGames, now) {
+            const currentYear = (now || new Date()).getFullYear();
+            const years = new Set();
+            Object.values(claimedGames || {}).forEach(g => {
+                const d = new Date(g && (g.claimed_date || g.date));
+                if (!isNaN(d.getTime()) && d.getFullYear() <= currentYear) years.add(d.getFullYear());
+            });
+            const minYear = years.size ? Math.min(...years) : currentYear;
+            const span = Math.max(0, currentYear - minYear + 1);
+            const options = span >= 2 ? Array.from({ length: span }, (_, i) => minYear + i) : [];
+            const showSelector = options.length >= 2;
+            let saved = null;
+            try { saved = localStorage.getItem('lootradar_analytics_scope'); } catch (e) {}
+            let scope = 'lifetime';
+            if (showSelector) {
+                if (saved === 'lifetime' || options.includes(Number(saved))) scope = saved === 'lifetime' ? 'lifetime' : Number(saved);
+                else scope = currentYear;
+            }
+            return { currentYear, minYear, options, showSelector, scope };
+        };
+
+        window.setAnalyticsScope = function (scope) {
+            const info = window.__lrAnalyticsScopeInfo(state.claimedGames);
+            if (!info.showSelector) return;
+            const next = scope === 'lifetime' || info.options.includes(Number(scope))
+                ? (scope === 'lifetime' ? 'lifetime' : Number(scope))
+                : info.currentYear;
+            try { localStorage.setItem('lootradar_analytics_scope', String(next)); } catch (e) {}
+            const modal = document.getElementById('stats-modal');
+            const scroller = modal && modal.querySelector('.library-scroll-area');
+            const top = scroller ? scroller.scrollTop : 0;
+            renderStats();
+            if (scroller) scroller.scrollTop = top;
+        };
+
         function renderStats() {
             const container = document.getElementById('stats-container');
-            const games = Object.values(state.claimedGames);
-            
-            // 🚀 THIS IS THE MAGIC LINE THAT WAS MISSING!
-            const t = i18n[state.lang]; 
-            
-            if (games.length === 0) {
+            const t = i18n[state.lang];
+            const gameClaimedDate = (g) => new Date(g.claimed_date || g.date);
+            const allGames = Object.values(state.claimedGames);
+
+            if (allGames.length === 0) {
                 container.innerHTML = `<div class="flex flex-col items-center justify-center py-20 text-center text-gray-500 dark:text-gray-400"><i class="ph-fill ph-chart-polar text-6xl mb-4 opacity-50"></i><p>${t.statsEmpty}</p></div>`;
                 return;
             }
-        
-            // --- DATA AGGREGATION ---
-            // Canonical analytics date = when the user CLAIMED the game (fallback: deal date).
-            // Every "per month" / timeline chart in this dashboard must use this so the
-            // numbers tally across Looting Activity, Monthly Savings and Trend Comparison.
-            const gameClaimedDate = (g) => new Date(g.claimed_date || g.date);
+
+            const scopeInfo = window.__lrAnalyticsScopeInfo(state.claimedGames);
+            const scope = scopeInfo.scope;
+            const games = scope === 'lifetime' ? allGames.slice() : allGames.filter(g => {
+                const d = gameClaimedDate(g);
+                return !isNaN(d.getTime()) && d.getFullYear() === scope;
+            });
+            const scopeTotal = scope === 'lifetime'
+                ? (Number(state.totalSaved) || 0)
+                : games.reduce((sum, g) => sum + (g.value || 0), 0);
+            window._analyticsScope = scope;
+            window._analyticsScopeTotal = scopeTotal;
+            const scopedHistory = (state.deletedHistory || []).filter(h => {
+                if (scope === 'lifetime') return true;
+                const d = new Date(h && (h.deletedAt || h.date));
+                return !isNaN(d.getTime()) && d.getFullYear() === scope;
+            });
             games.sort((a,b) => gameClaimedDate(a) - gameClaimedDate(b));
 
             // --- Loot Globe payload (2026.11.05.1) ---------------------------
@@ -8156,7 +8191,7 @@
             // user's $4310.98 lifetime total rendered as "$4.2k" (sum of
             // card values lagged behind). Anchoring it to totalSaved keeps
             // every "Saved" number in the app identical.
-            const totalValueDisplay = formatCompact(state.totalSaved);
+            const totalValueDisplay = formatCompact(scopeTotal);
         
             // 2. Savings Line Chart Data (Now formats dates correctly for current language!)
             window.lootChartData = []; 
@@ -8169,7 +8204,7 @@
                 cumulativeValue += (g.value || 0);
                 const xPct = i / Math.max(1, games.length - 1);
                 const x = xPct * 1000;
-                const y = 200 - ((cumulativeValue / Math.max(1, state.totalSaved)) * 180);
+                const y = 200 - ((cumulativeValue / Math.max(1, scopeTotal)) * 180);
                 linePoints.push(`${x},${y}`);
                 
                 window.lootChartData.push({
@@ -8296,7 +8331,7 @@
             // decimal like the other stats (never rounded up); '-' when nothing
             // has been decided yet. Uses only user-generated records. ---
             const krKept = games.length;
-            const krPassed = (state.deletedHistory || []).length;
+            const krPassed = scopedHistory.length;
             const krDecided = krKept + krPassed;
             const keepRate = krDecided > 0 ? Math.floor((krKept / krDecided) * 1000) / 10 : 0;
             const keepRateOdoHtml = krDecided > 0
@@ -8358,7 +8393,7 @@
             speedScore = Math.round(speedScore);
 
             // Value: from avg claim value (log scale, $50+ = 100)
-            const avgValForRadar = games.reduce((s, g) => s + (g.value || 0), 0) / games.length;
+            const avgValForRadar = games.length > 0 ? games.reduce((s, g) => s + (g.value || 0), 0) / games.length : 0;
             const valueScore = Math.round(Math.min(100, Math.log10(1 + avgValForRadar) / Math.log10(51) * 100));
 
             // Consistency: share of active weeks between first and last claim (min 4-week window)
@@ -8485,7 +8520,7 @@
 
             // --- NEW: Removal Reasons Donut Data (from deletedHistory) ---
             const reasonCounts = {};
-            (state.deletedHistory || []).forEach(h => {
+            scopedHistory.forEach(h => {
                 if (!h || typeof h !== 'object') return; // 2026.09.02.2 hardening
                 const r = h.reason || 'accidental';
                 reasonCounts[r] = (reasonCounts[r] || 0) + 1;
@@ -9069,10 +9104,17 @@
             }
             const storeActMonths = [];
             {
-                const cur = new Date(); cur.setHours(0, 0, 0, 0); cur.setDate(1);
-                for (let i = 11; i >= 0; i--) {
-                    const d = new Date(cur.getFullYear(), cur.getMonth() - i, 1);
-                    storeActMonths.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleString(localeStr, { month: 'short' }), stores: {}, total: 0 });
+                if (typeof scope === 'number') {
+                    for (let m = 0; m < 12; m++) {
+                        const d = new Date(scope, m, 1);
+                        storeActMonths.push({ y: scope, m, label: d.toLocaleString(localeStr, { month: 'short' }), stores: {}, total: 0 });
+                    }
+                } else {
+                    const cur = new Date(); cur.setHours(0, 0, 0, 0); cur.setDate(1);
+                    for (let i = 11; i >= 0; i--) {
+                        const d = new Date(cur.getFullYear(), cur.getMonth() - i, 1);
+                        storeActMonths.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleString(localeStr, { month: 'short' }), stores: {}, total: 0 });
+                    }
                 }
             }
             games.forEach(g => {
@@ -9146,8 +9188,20 @@
             // so it is visible/shareable without opening Analytics. Year list and
             // modal fallback are published by renderMainWrappedPanel() at boot.
 
+            const scopeBtnClass = (active) => 'analytics-scope-btn px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ' +
+                (active ? 'bg-amber-500 text-white shadow-sm dark:bg-neon-blue dark:text-black' : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white');
+            const scopeBarHtml = scopeInfo.showSelector ? `
+                <div id="analytics-scope-bar" class="glass-panel px-4 py-3 rounded-2xl border border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-1 p-1 rounded-xl bg-gray-100 dark:bg-dark-card">
+                        ${scopeInfo.options.map(y => `<button type="button" onclick="window.setAnalyticsScope(${y})" class="${scopeBtnClass(scope === y)}" aria-pressed="${scope === y}">${y}</button>`).join('')}
+                        <button type="button" onclick="window.setAnalyticsScope('lifetime')" class="${scopeBtnClass(scope === 'lifetime')}" aria-pressed="${scope === 'lifetime'}">${t.wrappedLifetime || 'Lifetime'}</button>
+                    </div>
+                    <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">${scope === 'lifetime' ? (scopeInfo.minYear + '–' + scopeInfo.currentYear) : scope} · ${formatCountCompact(games.length)} ${t.statsGames} · $${scopeTotal.toFixed(2)}</div>
+                </div>` : '';
+
             // --- RENDER DOM ---
             container.innerHTML = `
+                ${scopeBarHtml}
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="glass-panel p-6 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-800 flex flex-col items-center justify-center">
                         <h3 class="w-full text-left text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-6">${t.statsPlatform}</h3>
@@ -9240,8 +9294,8 @@
                     <div class="glass-panel p-6 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-800 lg:col-span-2 relative overflow-hidden flex flex-col">
                         <div class="flex justify-between items-start mb-4 relative z-10">
                             <div>
-                                <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1">${t.statsWealth}</h3>
-                                <p class="text-4xl font-black text-green-500 tracking-wide transition stat-odo" id="wealth-total-display" data-odo-value="${state.totalSaved}" data-odo-currency="1">$${state.totalSaved.toFixed(2)}</p>
+                                <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1">${scope === 'lifetime' ? t.statsWealth : ((t.statsWealthYear || 'Wealth Generated') + ' · ' + scope)}</h3>
+                                <p class="text-4xl font-black text-green-500 tracking-wide transition stat-odo" id="wealth-total-display" data-odo-value="${scopeTotal}" data-odo-currency="1">$${scopeTotal.toFixed(2)}</p>
                             </div>
                         </div>
                         
@@ -9257,7 +9311,7 @@
                                     </clipPath>
                                 </defs>
                                 <g clip-path="url(#wealthClip)">
-                                    <path id="wealth-area-path" d="${pathString} L 1000,200 L 0,200 Z" fill="url(#greenGradient)" opacity="0.2" stroke="none"></path>
+                                    <path id="wealth-area-path" d="${pathString ? pathString + ' L 1000,200 L 0,200 Z' : ''}" fill="url(#greenGradient)" opacity="0.2" stroke="none"></path>
                                 </g>
                                 <path id="wealth-line-path" class="wealth-line" pathLength="1" d="${pathString}" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
                             </svg>
@@ -12251,7 +12305,7 @@
             window.lootChartData = chartData;
             window._wealthRange = { s: s, e: e, full: full, total: rangeTotal };
             const totalEl = document.getElementById('wealth-total-display');
-            if (totalEl) totalEl.innerText = full ? `$${state.totalSaved.toFixed(2)}` : `$${rangeTotal.toFixed(2)}`;
+            if (totalEl) totalEl.innerText = full ? `$${(window._analyticsScopeTotal != null ? window._analyticsScopeTotal : state.totalSaved).toFixed(2)}` : `$${rangeTotal.toFixed(2)}`;
             const lp = (s / n1) * 100, rp = (e / n1) * 100;
             const wrSet = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
             wrSet('wealth-range-window', el => { el.style.left = `${lp}%`; el.style.width = `${rp - lp}%`; });
@@ -12357,7 +12411,7 @@
                 // Calculate the exact Y position of the dot on the line
                 // (2026.09.22.4: when a date-range filter is active the curve is
                 // rebased to the window subtotal, not the lifetime total)
-                const wrDenom = (window._wealthRange && !window._wealthRange.full) ? Math.max(1, window._wealthRange.total) : Math.max(1, state.totalSaved);
+                const wrDenom = (window._wealthRange && !window._wealthRange.full) ? Math.max(1, window._wealthRange.total) : Math.max(1, window._analyticsScopeTotal != null ? window._analyticsScopeTotal : state.totalSaved);
                 const yPosPct = (200 - ((closest.value / wrDenom) * 180)) / 200 * 100;
                 dotEl.style.top = `${yPosPct}%`;
                 
@@ -12376,7 +12430,7 @@
             const wealthTotal = document.getElementById('wealth-total-display');
             if(wealthTotal) wealthTotal.innerText = (window._wealthRange && !window._wealthRange.full)
                 ? `$${window._wealthRange.total.toFixed(2)}`
-                : `$${state.totalSaved.toFixed(2)}`;
+                : `$${(window._analyticsScopeTotal != null ? window._analyticsScopeTotal : state.totalSaved).toFixed(2)}`;
         };
 
         // ===== 2026.09.04.1: TAP-TO-REVEAL CHART INFO =====
@@ -14938,24 +14992,6 @@
               return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
           };
-          const GFX_TIP_ID = 'lr-tour-gfx-tip';
-          function ensureGfxTip() {
-            const row = document.getElementById('feed-search-row');
-            if (!row) return null;
-            let tip = document.getElementById(GFX_TIP_ID);
-            if (tip) return tip;
-            tip = document.createElement('div');
-            tip.id = GFX_TIP_ID;
-            tip.className = 'lr-tour-graphics-tip mx-4 sm:mx-6 lg:mx-8 mt-2 rounded-2xl px-3 py-2 text-xs font-bold flex items-center gap-2 pointer-events-none';
-            tip.setAttribute('data-lr-tour-demo', '1');
-            tip.innerHTML = '<i class="ph-fill ph-speedometer text-amber-500 text-sm"></i><span>' + escDemo(tr().tourFeedGraphicsTip || 'Slow phone? Settings > Graphics > Low.') + '</span>';
-            row.parentNode.insertBefore(tip, row.nextSibling);
-            return tip;
-          }
-          function removeGfxTip() {
-            const tip = document.getElementById(GFX_TIP_ID);
-            if (tip && tip.parentNode) tip.parentNode.removeChild(tip);
-          }
           function demoCardHtml() {
             const t = tr();
             return '<div class="relative h-44 md:h-48 overflow-hidden flex-shrink-0" style="background:linear-gradient(135deg,#fde68a 0%,#fb7185 100%);">' +
@@ -15013,7 +15049,6 @@
           function removeDemo() {
             const card = document.getElementById(DEMO_ID);
             if (card && card.parentNode) card.parentNode.removeChild(card);
-            removeGfxTip();
             closeDemoStatus();
             removeDemoClaim();
             setLibraryReadOnly(false);
@@ -15126,17 +15161,17 @@
               },
               focuses: [
                 { id: 'language', target: function () { return languageSpot(); } },
+                { id: 'graphics', target: function () { return document.getElementById('settings-graphics-panel') || document.getElementById('settings-modal'); } },
                 { id: 'platform', target: function () { return document.getElementById('platform-toggles') || document.getElementById('settings-modal'); } }
               ]
             },
             {
               id: 'feed',
-              prepare: function () { closeAll(); const app = document.getElementById('app-container'); if (app) app.scrollTop = 0; ensureGfxTip(); return delay(430); },
+              prepare: function () { closeAll(); const app = document.getElementById('app-container'); if (app) app.scrollTop = 0; return delay(430); },
               focuses: [
                 { id: 'tabs', target: function () { return document.getElementById('platform-tabs') || document.getElementById('feed-search-row'); } },
                 { id: 'filter', target: function () { return feedFilterSpot(); } },
                 { id: 'select', target: function () { return feedSelectSpot(); } },
-                { id: 'graphics', target: function () { return document.getElementById(GFX_TIP_ID) || ensureGfxTip(); } },
                 { id: 'status', target: function () { return (demo.statusOpen ? document.getElementById('delete-confirm-modal') : null) || document.getElementById('lr-tour-demo-pencil') || document.getElementById(DEMO_ID); } },
                 { id: 'claim', target: function () { return document.getElementById('lr-tour-demo-toast') || document.getElementById('lr-tour-demo-claim') || document.getElementById(DEMO_ID); } },
                 { id: 'claimStatus', target: function () { return (demo.statusOpen ? document.getElementById('delete-confirm-modal') : null) || document.getElementById('lr-tour-demo-toast') || document.getElementById(DEMO_ID); } }
@@ -15402,7 +15437,7 @@
             get focusIndex() { return tour.focusIndex; },
             get focusCount() { return steps[tour.index] ? steps[tour.index].focuses.length : 0; },
             demoCardId: DEMO_ID,
-            graphicsTipId: GFX_TIP_ID,
+            graphicsPanelId: 'settings-graphics-panel',
             demoActive: function () { return !!document.getElementById(DEMO_ID); },
             key: KEY,
             stepIds: steps.map(function (s) { return s.id; }),
@@ -15422,7 +15457,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.23.1';
+        window.BUILD_VERSION = '2026.12.28.1';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

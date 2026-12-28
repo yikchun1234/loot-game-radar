@@ -1,4 +1,4 @@
-// graphics_test.js — user graphics quality guard (2026.12.23.1)
+// graphics_test.js — user graphics quality guard (2026.12.28.1)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -13,7 +13,7 @@ function check(name, ok, detail) {
 }
 function count(needle) { return html.split(needle).length - 1; }
 
-check('BUILD_VERSION 2026.12.23.1', html.includes("window.BUILD_VERSION = '2026.12.23.1';"));
+check('BUILD_VERSION 2026.12.28.1', html.includes("window.BUILD_VERSION = '2026.12.28.1';"));
 check('graphics state initializer', html.includes("graphics: ['low', 'medium', 'high'].includes(localStorage.getItem('lootradar_graphics_quality'))"));
 check('graphics key constant', html.includes("const GRAPHICS_KEY = 'lootradar_graphics_quality';"));
 check('getGraphicsQuality exposed', html.includes('window.__lrGraphicsQuality = getGraphicsQuality;'));
@@ -35,16 +35,17 @@ check('globe uses dashboard motion helper', /function reduceMotion\(\)[\s\S]{0,2
 check('wrapped orbs skip on low', html.includes("window.__lrGraphicsQuality() !== 'low'"));
 check('countdown flip skip on low', html.includes("window.__lrGraphicsQuality() === 'low') reduceMotion = true"));
 check('feed wave skip on low', html.includes("const lowGfx = typeof window.__lrGraphicsQuality === 'function' && window.__lrGraphicsQuality() === 'low';"));
-check('tour step2 graphics tip id', html.includes("const GFX_TIP_ID = 'lr-tour-gfx-tip';"));
-check('tour step2 graphics focus', html.includes("{ id: 'graphics', target: function () { return document.getElementById(GFX_TIP_ID) || ensureGfxTip(); } }"));
-check('tour tip removed with demo', /function removeDemo\(\)[\s\S]{0,260}removeGfxTip\(\);/.test(html));
-check('tour tip exposed', html.includes('graphicsTipId: GFX_TIP_ID'));
+check('tour settings graphics panel id', html.includes('id="settings-graphics-panel"'));
+check('tour settings graphics focus', html.includes("{ id: 'graphics', target: function () { return document.getElementById('settings-graphics-panel') || document.getElementById('settings-modal'); } }"));
+check('tour feed graphics tip retired', !html.includes('lr-tour-gfx-tip') && !html.includes('ensureGfxTip') && !html.includes('removeGfxTip'));
+check('tour graphics panel exposed', html.includes("graphicsPanelId: 'settings-graphics-panel'"));
 check('selected button visible styling', ['low', 'medium', 'high'].every(function (q) { return html.includes('#gfx-' + q + '-btn[aria-pressed="true"]'); }));
 
 const locales = ['en', 'zh-CN', 'zh-TW', 'es', 'fr', 'de', 'ru', 'ja', 'ko', 'pt'];
-['settingsGraphics', 'settingsGraphicsDesc', 'gfxLow', 'gfxMedium', 'gfxHigh', 'tourFeedGraphicsTitle', 'tourFeedGraphicsBody', 'tourFeedGraphicsTip'].forEach(function (key) {
+['settingsGraphics', 'settingsGraphicsDesc', 'gfxLow', 'gfxMedium', 'gfxHigh', 'tourSettingsGraphicsTitle', 'tourSettingsGraphicsBody'].forEach(function (key) {
   check('i18n ' + key + ' x10', locales.every(function (loc) { return html.includes(key + ':') || html.includes(key + ': '); }) && count(key + ':') >= 10, 'count=' + count(key + ':'));
 });
+check('i18n tourFeedGraphicsTip retired', count('tourFeedGraphicsTip:') === 0);
 
 // Behavioral slice: real helper functions with tiny stubs.
 const start = html.indexOf('        const GRAPHICS_KEY = ');

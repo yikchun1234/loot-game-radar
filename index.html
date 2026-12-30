@@ -13689,10 +13689,12 @@
             // ----------------------------------
             
             // 2. Filter games by platform if a filter is active
+            // 2026.12.30.1: reuse the main feed's platform matcher so direct Epic
+            // claims (platforms:'PC', store.epicgames.com URL) are not missed.
+            const libPlat = platforms.find(p => p.id === state.libFilter);
             let filteredGames = libraryGames.filter(game => {
-                if (state.libFilter === 'All') return true;
-                if (!game.platforms) return false;
-                return game.platforms.toLowerCase().includes(state.libFilter.toLowerCase());
+                if (state.libFilter === 'All' || !libPlat) return true;
+                return isPlatformMatch(game, libPlat.matches, libPlat.excludes, libPlat.requires, libPlat.customRule);
             });
 
             // 2b. Apply search (2026.09.24.2) — same matcher as the main feed.
@@ -15457,7 +15459,7 @@
         // file from the repo and shows a one-tap update pill when a newer
         // build has been deployed.
         // DEPLOY RULE: bump version.txt AND window.BUILD_VERSION together.
-        window.BUILD_VERSION = '2026.12.28.1';
+        window.BUILD_VERSION = '2026.12.30.1';
         (function () {
             const VERSION_URL = 'https://raw.githubusercontent.com/yikchun1234/loot-game-radar/main/version.txt';
             let toastShown = false;

@@ -1,4 +1,4 @@
-// graphics_test.js — user graphics quality guard (2026.12.30.1)
+// graphics_test.js — user graphics quality guard (2026.12.31.1)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -13,7 +13,7 @@ function check(name, ok, detail) {
 }
 function count(needle) { return html.split(needle).length - 1; }
 
-check('BUILD_VERSION 2026.12.30.1', html.includes("window.BUILD_VERSION = '2026.12.30.1';"));
+check('BUILD_VERSION 2026.12.31.1', html.includes("window.BUILD_VERSION = '2026.12.31.1';"));
 check('graphics state initializer', html.includes("graphics: ['low', 'medium', 'high'].includes(localStorage.getItem('lootradar_graphics_quality'))"));
 check('graphics key constant', html.includes("const GRAPHICS_KEY = 'lootradar_graphics_quality';"));
 check('getGraphicsQuality exposed', html.includes('window.__lrGraphicsQuality = getGraphicsQuality;'));

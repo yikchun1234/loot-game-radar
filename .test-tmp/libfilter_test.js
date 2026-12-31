@@ -1,4 +1,4 @@
-// libfilter_test.js — 2026.12.31.1 library platform filter parity with feed/badge
+// libfilter_test.js — 2026.12.31.2 library platform filter parity with feed/badge
 // Direct Epic claims store platforms:'PC' + store.epicgames.com URL; the old
 // platforms-only includes('epic') check hid them under the Epic library filter.
 const fs = require('fs');
@@ -16,7 +16,7 @@ function slice(a, b) {
 }
 
 console.log('--- L1: structural ---');
-check('L1 version pin', html.includes("window.BUILD_VERSION = '2026.12.31.1';"), true);
+check('L1 version pin', html.includes("window.BUILD_VERSION = '2026.12.31.2';"), true);
 check('L1 old platforms-only filter gone', html.includes('game.platforms.toLowerCase().includes(state.libFilter.toLowerCase())'), false);
 check('L1 library filter resolves platform rule', html.includes('const libPlat = platforms.find(p => p.id === state.libFilter);'), true);
 check('L1 library filter reuses isPlatformMatch', html.includes('return isPlatformMatch(game, libPlat.matches, libPlat.excludes, libPlat.requires, libPlat.customRule);'), true);

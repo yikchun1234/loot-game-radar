@@ -17,7 +17,7 @@ function slice(a, b) {
 }
 
 console.log('--- C1: structural ---');
-check('C1 version pin', count("window.BUILD_VERSION = '2026.12.31.1';"), 1);
+check('C1 version pin', count("window.BUILD_VERSION = '2026.12.31.2';"), 1);
 check('C1 chOpenApp x10', count('chOpenApp:') >= 10, true);
 check('C1 openAppLink guard', html.includes("const openAppLink = /^https?:\\/\\//i.test(openHref)"), true);
 check('C1 library Get icon reused', html.includes('ph-arrow-square-out') && html.includes('<i class="ph-bold ph-arrow-square-out"></i></a>'), true);
